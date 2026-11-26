@@ -18,6 +18,7 @@ import {
   ISLAND_PARTNERS,
 } from "@/lib/sponsors";
 import OceanBackground from "./OceanBackground";
+import SiteNav from "./SiteNav";
 import IslandMap from "./IslandMap";
 import FilterPills, { QuickFilterKey } from "./FilterPills";
 import ConditionsPanel from "./ConditionsPanel";
@@ -209,33 +210,21 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
       {/* INTERACTIVE LIQUID CARIBBEAN OCEANIC CANVAS */}
       <OceanBackground />
 
-      {/* TOP BAR */}
-      <header className="relative z-20 border-b border-white/10 bg-[#030d18]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3.5 sm:px-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="h-2 w-2 bg-cyan-400 inline-block" />
-            <span className="text-xs font-bold uppercase tracking-[0.22em] text-cyan-200">
-              BimBeachTracker · Barbados Coastal Guide
-            </span>
-            <span className="text-white/20 hidden md:inline">|</span>
-            <a
-              href="https://www.digital-dads-llc.com/news/why-i-built-bim-beach-tracker"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[11px] font-medium text-slate-300 hover:text-amber-300 transition underline underline-offset-4"
-            >
-              Why We Built This (Free Tool) · Digital Dads LLC ↗
-            </a>
-          </div>
+      {/* PRIMARY SITE NAVIGATION (MOBILE + DESKTOP) */}
+      <SiteNav />
 
-          <div className="flex flex-wrap items-center gap-4 text-xs">
-            <span className="text-slate-300 hidden sm:inline">
-              {data.tideSchedule.nextTideSummary}
-            </span>
+      {/* COMPACT LIVE STATUS & QUICK ACTIONS BAR */}
+      <div className="relative z-20 border-b border-white/10 bg-[#04101d]/80 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 text-[11px] sm:text-xs">
+          <div className="flex flex-wrap items-center gap-3 text-slate-300">
+            <span>{data.tideSchedule.nextTideSummary}</span>
             <span className="text-white/20 hidden sm:inline">|</span>
-            <span className="text-[11px] text-cyan-300/90 hidden md:inline tabular-nums">
+            <span className="text-cyan-300/90 hidden sm:inline tabular-nums">
               Updated {data.astDisplayTime}
             </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={() => handleRefreshTelemetry(true)}
@@ -247,17 +236,9 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                   isRefreshing ? "animate-spin" : ""
                 }`}
               />
-              <span>Refresh Live Data</span>
+              <span>Refresh Live</span>
             </button>
             <span className="text-white/20">|</span>
-            <button
-              type="button"
-              onClick={() => setSponsorModalSlug(selectedBundle.beach.slug)}
-              className="text-amber-300 hover:text-amber-200 font-semibold uppercase tracking-wider underline underline-offset-4"
-            >
-              List a Local Beach Spot
-            </button>
-            <span className="text-white/20 hidden sm:inline">|</span>
             <button
               type="button"
               onClick={() => setShowSafetyModal(true)}
@@ -265,18 +246,9 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
             >
               Safety &amp; Lifeguards
             </button>
-            <span className="text-white/20 hidden md:inline">|</span>
-            <a
-              href="https://www.keepbarbadosclean.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden md:inline-block text-emerald-300 hover:text-emerald-200 font-semibold uppercase tracking-wider underline underline-offset-4"
-            >
-              Sponsor of KeepBarbadosClean.com
-            </a>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* MAIN CONTENT */}
       <main className="relative z-10 mx-auto max-w-7xl px-5 pt-8 pb-16 sm:px-6 space-y-12">
@@ -936,15 +908,59 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
             </div>
           )}
 
-          {/* FEATURED ISLAND-WIDE CAR RENTAL PARTNERS */}
+          {/* QUICK JUMP CARDS TO DEDICATED PAGES */}
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                href: "/cameras",
+                kicker: `${data.islandSummary.totalLiveCameras} Live Feeds`,
+                title: "Live Beach Webcams",
+                desc: "View multi-angle camera streams across all 4 coasts.",
+              },
+              {
+                href: "/beaches",
+                kicker: `${data.beaches.length} Beaches`,
+                title: "All Beaches Directory",
+                desc: "Search & sort every bay by swim score and wave height.",
+              },
+              {
+                href: "/partners",
+                kicker: "Island-Wide",
+                title: "Featured Partners",
+                desc: "Explore car rentals, retreats & community sponsors.",
+              },
+              {
+                href: "/sponsor",
+                kicker: "From BDS $30/wk",
+                title: "Sponsor a Beach",
+                desc: "Rent an empty beach slot & view transparent rates.",
+              },
+            ].map((card) => (
+              <Link
+                key={card.href}
+                href={card.href}
+                className="group rounded-sm border border-white/15 bg-[#061220]/90 p-5 space-y-1.5 transition hover:border-amber-300/60"
+              >
+                <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-300 block">
+                  {card.kicker}
+                </span>
+                <h3 className="font-serif text-lg font-bold text-white group-hover:text-amber-300 transition">
+                  {card.title} →
+                </h3>
+                <p className="text-xs text-slate-300 font-light">{card.desc}</p>
+              </Link>
+            ))}
+          </section>
+
+          {/* FEATURED ISLAND-WIDE PARTNERS */}
           <section className="rounded-sm border border-white/15 bg-[#061220]/90 backdrop-blur-md p-6 sm:p-8 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-300">
-                  Getting Around Barbados
+                  Trusted Local Businesses &amp; Experiences
                 </p>
                 <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-0.5">
-                  Featured Island Car Rental Partners
+                  Featured Barbados Partners
                 </h2>
               </div>
               <Link
@@ -955,7 +971,7 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {ISLAND_PARTNERS.map((partner) => (
                 <div
                   key={partner.id}

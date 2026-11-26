@@ -16,6 +16,7 @@ import { getPartnerForBeach, ISLAND_PARTNERS } from "@/lib/sponsors";
 import { analyzeWindSurfaceEffect, predictInshoreWave } from "@/lib/scoring";
 import AdUnit from "@/components/AdUnit";
 import OceanBackground from "@/components/OceanBackground";
+import SiteNav from "@/components/SiteNav";
 
 export const revalidate = 300;
 
@@ -158,7 +159,8 @@ export default async function BeachStationDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <div className="relative z-10 px-5 py-10 sm:px-6">
+      <SiteNav />
+      <div className="relative z-10 px-4 py-6 sm:px-6 sm:py-10">
         <div className="mx-auto max-w-5xl space-y-8">
         {/* Back Link */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
@@ -531,15 +533,15 @@ export default async function BeachStationDetailPage({
           </div>
         </div>
 
-        {/* Island-Wide Car Rental Partners */}
+        {/* Island-Wide Partners */}
         <div className="rounded-sm border border-white/15 bg-[#06101b] p-6 sm:p-8 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300">
-                Getting to {beach.name}
+                Explore &amp; Get Around Barbados
               </p>
               <h3 className="font-serif text-xl font-bold text-white">
-                Featured Island Car Rental Partners
+                Featured Barbados Partners
               </h3>
             </div>
             <Link
@@ -549,7 +551,7 @@ export default async function BeachStationDetailPage({
               Advertise here →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {ISLAND_PARTNERS.map((ip) => (
               <div
                 key={ip.id}

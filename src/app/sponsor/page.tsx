@@ -1,8 +1,8 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ExternalLink, MessageCircle, Mail, Sparkles } from "lucide-react";
-import BarbadosFlag from "@/components/BarbadosFlag";
+import { CheckCircle2, ExternalLink, MessageCircle, Mail, Sparkles } from "lucide-react";
 import OceanBackground from "@/components/OceanBackground";
+import SiteNav from "@/components/SiteNav";
 import { ISLAND_PARTNERS } from "@/lib/sponsors";
 
 export const metadata: Metadata = {
@@ -75,24 +75,11 @@ export default function SponsorPage() {
     "mailto:ryanb@digital-dads-llc.com?subject=BimBeachTracker.com%20Sponsor%20Slot%20Inquiry";
 
   return (
-    <div className="relative min-h-screen bg-[#030d18] text-slate-100">
+    <div className="relative min-h-screen bg-[#030d18] text-slate-100 overflow-x-hidden">
       <OceanBackground />
+      <SiteNav />
 
       <main className="relative z-10 mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-12">
-        {/* Top Navigation */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300 hover:text-cyan-200 transition"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to Live Beach Tracker</span>
-          </Link>
-          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-300">
-            <BarbadosFlag />
-            <span>BimBeachTracker Sponsorships</span>
-          </span>
-        </div>
 
         {/* Hero */}
         <section className="space-y-4">
@@ -241,7 +228,7 @@ export default function SponsorPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {ISLAND_PARTNERS.map((partner) => (
               <div
                 key={partner.id}

@@ -38,10 +38,10 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     category: "Featured Car Rental Partner",
     tagline: "Airport & Hotel Delivery Across Barbados",
     description:
-      "Reliable compact cars, 4x4 Jimnys, hybrid SUVs, and trucks with free Grantley Adams Airport (BGI) terminal handover, unlimited island mileage, and transparent rates.",
+      "Reliable compact cars, 4x4 Jimnys, hybrid SUVs, and trucks with free Grantley Adams Airport (BGI) terminal handover, hotel delivery, and transparent rates.",
     highlights: [
       "Free BGI Airport Terminal Handover",
-      "Unlimited Island Mileage",
+      "Airport & Hotel Delivery",
       "St. Michael & Charnocks Locations",
     ],
     websiteUrl: "https://www.timeoutrentacar.com/",
@@ -52,16 +52,32 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     id: "ridge-car-rentals",
     name: "Ridge Car Rentals",
     category: "Featured Car Rental Partner",
-    tagline: "Premium Car Rentals in Barbados",
+    tagline: "Long-Term Rentals & Growing Island Fleet",
     description:
-      "Quality SUVs, sedans, and convertibles with convenient island-wide delivery so you can explore every coast from Carlisle Bay to Bathsheba in comfort.",
+      "A growing Barbados car rental fleet specializing in reliable long-term rentals alongside quality SUVs, sedans, and convertibles with convenient island-wide delivery.",
     highlights: [
+      "Specializing in Long-Term Rentals",
+      "Growing Fleet of Vehicles",
       "Island-Wide Delivery",
-      "SUVs, Sedans & Convertibles",
-      "Easy Island Exploration",
     ],
     websiteUrl: "https://ridgecarrentals.com/",
     ctaLabel: "Visit Ridge Car Rentals",
+    badge: "Island-Wide Partner",
+  },
+  {
+    id: "gingara-barbados",
+    name: "Gingara Barbados",
+    category: "Featured Retreat & Cultural Experience",
+    tagline: "Boutique Destination Dance & Cultural Retreat",
+    description:
+      "An intimate 4-night, 5-day Urban Fusion dance and authentic Barbados cultural retreat (Feb 25 to Mar 1, 2027), capped at 20 guests with private catamaran cruising, beach days, and Bajan living.",
+    highlights: [
+      "Boutique Urban Fusion Retreat",
+      "Private Catamaran & Beach Days",
+      "Capped at 20 Guests",
+    ],
+    websiteUrl: "https://www.gingarakiz.com/",
+    ctaLabel: "Visit Gingara Barbados",
     badge: "Island-Wide Partner",
   },
 ];
