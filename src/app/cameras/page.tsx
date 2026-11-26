@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
 import CamerasDirectoryClient from "@/components/CamerasDirectoryClient";
 import { getIslandConditionsPayload } from "@/lib/openMeteo";
 
@@ -38,6 +39,7 @@ export default async function CamerasPage() {
 
         <CamerasDirectoryClient data={data} />
       </main>
+      <SiteFooter />
     </div>
   );
 }

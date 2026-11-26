@@ -17,6 +17,7 @@ import { analyzeWindSurfaceEffect, predictInshoreWave } from "@/lib/scoring";
 import AdUnit from "@/components/AdUnit";
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
 
 export const revalidate = 300;
 
@@ -605,6 +606,7 @@ export default async function BeachStationDetailPage({
         </div>
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
 import BeachesDirectoryClient from "@/components/BeachesDirectoryClient";
 import { getIslandConditionsPayload } from "@/lib/openMeteo";
 
@@ -38,6 +39,7 @@ export default async function BeachesPage() {
 
         <BeachesDirectoryClient data={data} />
       </main>
+      <SiteFooter />
     </div>
   );
 }

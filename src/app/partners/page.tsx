@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
 import { ISLAND_PARTNERS } from "@/lib/sponsors";
 
 export const metadata: Metadata = {
@@ -122,6 +123,7 @@ export default function PartnersPage() {
           </a>
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

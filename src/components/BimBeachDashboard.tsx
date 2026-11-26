@@ -1113,6 +1113,27 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                 ))}
               </div>
             </div>
+
+            {/* Data Sources, Simple Terms & Privacy Bar */}
+            <div className="border-t border-white/10 pt-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs text-slate-400">
+              <p className="font-light leading-relaxed max-w-2xl">
+                <strong className="text-slate-200 font-semibold">Data Sources:</strong> Marine &amp; weather telemetry from{" "}
+                <strong className="text-slate-200">Open-Meteo</strong>, tide times from{" "}
+                <strong className="text-slate-200">TideTime.org</strong>, and coastal webcams from{" "}
+                <strong className="text-slate-200">Barbados NCC / IWCP</strong> &amp; local partners. Optional GPS distance stays in your browser.
+              </p>
+              <div className="flex flex-wrap items-center gap-4 shrink-0 text-[11px] font-bold uppercase tracking-wider">
+                <Link href="/terms" className="text-cyan-300 hover:text-cyan-200 underline underline-offset-4">
+                  Simple Terms &amp; Data Sources
+                </Link>
+                <Link href="/privacy" className="text-cyan-300 hover:text-cyan-200 underline underline-offset-4">
+                  Privacy &amp; Data
+                </Link>
+                <Link href="/sponsor" className="text-amber-300 hover:text-amber-200 underline underline-offset-4">
+                  Sponsor Rates
+                </Link>
+              </div>
+            </div>
           </footer>
         </section>
       </main>

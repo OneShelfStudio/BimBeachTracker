@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CheckCircle2, ExternalLink, MessageCircle, Mail, Sparkles } from "lucide-react";
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
 import { ISLAND_PARTNERS } from "@/lib/sponsors";
 
 export const metadata: Metadata = {
@@ -281,6 +282,7 @@ export default function SponsorPage() {
           </a>
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }
