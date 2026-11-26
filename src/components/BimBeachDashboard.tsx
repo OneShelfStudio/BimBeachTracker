@@ -265,6 +265,15 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
             >
               Safety &amp; Lifeguards
             </button>
+            <span className="text-white/20 hidden md:inline">|</span>
+            <a
+              href="https://www.keepbarbadosclean.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-block text-emerald-300 hover:text-emerald-200 font-semibold uppercase tracking-wider underline underline-offset-4"
+            >
+              Sponsor of KeepBarbadosClean.com
+            </a>
           </div>
         </div>
       </header>

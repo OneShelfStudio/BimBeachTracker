@@ -579,6 +579,28 @@ export default async function BeachStationDetailPage({
             ))}
           </div>
         </div>
+
+        {/* Community Environmental Partner */}
+        <div className="rounded-sm border border-emerald-400/30 bg-emerald-950/25 p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300 block">
+              Community Environmental Partner
+            </span>
+            <p className="text-xs sm:text-sm text-slate-200 font-light">
+              BimBeachTracker &amp; Digital Dads LLC are proud official sponsors of{" "}
+              <strong className="text-white font-semibold">www.keepbarbadosclean.com</strong>, supporting island-wide beach and community cleanups across Barbados.
+            </p>
+          </div>
+          <a
+            href="https://www.keepbarbadosclean.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-400/20 transition"
+          >
+            <span>Visit KeepBarbadosClean.com</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
         </div>
       </div>
     </div>

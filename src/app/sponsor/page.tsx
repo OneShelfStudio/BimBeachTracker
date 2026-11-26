@@ -19,9 +19,10 @@ const TIERS = [
     name: "Single Beach Spotlight",
     priceBds: "BDS $30 / week",
     altPrice: "or BDS $100 / month ($50 USD)",
-    badge: "Most Popular for Local Spots",
+    badge: "1 Beach Location",
+    whoFor: "Single-location beach bars, chair & umbrella rentals, food vans, or surf shacks.",
     description:
-      "Exclusive placement on 1 specific beach page (such as Pebbles Beach, Miami Beach, Accra, Mullins, or Bathsheba). Only 1 featured business per beach.",
+      "Built for businesses operating at one specific beach (such as Pebbles Beach, Miami Beach, Accra, Mullins, or Bathsheba). Only 1 featured business per beach.",
     features: [
       "Exclusive business card on your chosen beach page",
       "Direct 1-tap WhatsApp or booking website link",
@@ -35,13 +36,14 @@ const TIERS = [
     name: "Coast Bundle (3 to 5 Beaches)",
     priceBds: "BDS $180 / month",
     altPrice: "($90 USD / month)",
-    badge: "Best for Mobile Vendors & Tours",
+    badge: "Multi-Location / One Coast",
+    whoFor: "Businesses with multiple locations along a coast, mobile trucks, or snorkel/watersports tours.",
     description:
-      "Feature your business across multiple neighboring bays along the South Coast, West Coast, or East/North Coasts.",
+      "Ideal if you operate multiple branches along the South, West, or East Coast, or run a mobile service covering several neighboring bays on one side of the island.",
     features: [
       "Placement on 3 to 5 beach pages along one coast",
       "Direct WhatsApp, phone, or website CTA button",
-      "Ideal for mobile food trucks, surf schools, & snorkel boats",
+      "Highlight multiple storefronts or pickup spots",
       "Cancel or swap beaches anytime",
     ],
     accentClass: "border-cyan-400/35 bg-[#061220]/95",
@@ -51,9 +53,10 @@ const TIERS = [
     name: "Island-Wide Category Partner",
     priceBds: "BDS $200 / month",
     altPrice: "($100 USD / month)",
-    badge: "Full Island Reach (46 Beaches)",
+    badge: "All 46 Beaches (Island-Wide)",
+    whoFor: "Car rentals, island tours, catamaran charters, or brands serving all coasts.",
     description:
-      "Built for businesses that serve visitors across the entire island, including car rentals, catamaran cruises, and island tour operators.",
+      "Built for businesses that serve visitors across the entire island regardless of which beach they pick, giving you visibility on the main dashboard and every beach page.",
     features: [
       "Featured on the main BimBeachTracker dashboard",
       "Visible across all 46 Barbados beach pages",
@@ -136,6 +139,9 @@ export default function SponsorPage() {
                     </span>
                     <span className="text-xs text-slate-400">{tier.altPrice}</span>
                   </div>
+                  <p className="text-xs font-semibold text-cyan-300 bg-cyan-950/40 border border-cyan-400/25 rounded-sm px-2.5 py-1.5 leading-snug">
+                    Best for: {tier.whoFor}
+                  </p>
                   <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
                     {tier.description}
                   </p>
@@ -264,6 +270,28 @@ export default function SponsorPage() {
               </div>
             ))}
           </div>
+        </section>
+
+        {/* Community Environmental Partner */}
+        <section className="rounded-sm border border-emerald-400/35 bg-emerald-950/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300 block">
+              Community Environmental Partner
+            </span>
+            <p className="text-sm text-slate-200 font-light">
+              BimBeachTracker &amp; Digital Dads LLC are proud official sponsors of{" "}
+              <strong className="text-white font-semibold">www.keepbarbadosclean.com</strong>, supporting island-wide beach and community cleanups across Barbados.
+            </p>
+          </div>
+          <a
+            href="https://www.keepbarbadosclean.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-sm border border-emerald-400/50 bg-emerald-400/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-400/20 transition"
+          >
+            <span>Visit KeepBarbadosClean.com</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
         </section>
       </main>
     </div>
