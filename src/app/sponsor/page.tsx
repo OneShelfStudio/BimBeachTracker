@@ -175,7 +175,7 @@ export default function SponsorPage() {
                 <strong className="text-white font-semibold">Send your business details:</strong> Message us your business name, a 1 to 2 sentence description of what you offer, and your WhatsApp number or website link.
               </li>
               <li>
-                <strong className="text-white font-semibold">Flexible local payment:</strong> Pay weekly or monthly via local Barbados bank transfer, card invoice, or cash. No automatic lock-in contracts.
+                <strong className="text-white font-semibold">Easy digital payment:</strong> Pay weekly or monthly online by card (payment link or invoice) or local Barbados bank transfer. No in-person collection and no long-term lock-in contracts.
               </li>
               <li>
                 <strong className="text-white font-semibold">Go live the same day:</strong> Your listing goes live across the dashboard and beach pages immediately once confirmed.
