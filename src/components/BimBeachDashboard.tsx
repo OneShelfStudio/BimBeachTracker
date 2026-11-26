@@ -12,7 +12,11 @@ import {
 import { IslandTelemetryPayload } from "@/lib/openMeteo";
 import { formatCameraAge, plainStatusLabel, rankBestRightNow, statusToneClass } from "@/lib/scoring";
 import { getCamerasForBeach, getPrimaryCameraForBeach, setStaleCameraIds } from "@/lib/cameras";
-import { getFeaturedPartnersList, getPartnerForBeach } from "@/lib/sponsors";
+import {
+  getFeaturedPartnersList,
+  getPartnerForBeach,
+  ISLAND_PARTNERS,
+} from "@/lib/sponsors";
 import OceanBackground from "./OceanBackground";
 import IslandMap from "./IslandMap";
 import FilterPills, { QuickFilterKey } from "./FilterPills";
@@ -804,10 +808,16 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <Link
+                    href="/sponsor"
+                    className="rounded-sm bg-amber-300 px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-slate-950 transition hover:bg-amber-200 text-center"
+                  >
+                    Rates &amp; How to Sponsor
+                  </Link>
                   <button
                     type="button"
                     onClick={() => setSponsorModalSlug(selectedBundle.beach.slug)}
-                    className="rounded-sm bg-amber-300 px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-slate-950 transition hover:bg-amber-200"
+                    className="rounded-sm border border-amber-300/60 px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-amber-300 transition hover:bg-amber-300/10"
                   >
                     Apply to Get Listed
                   </button>
@@ -884,30 +894,103 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                   ].map((item, idx) => (
                     <div
                       key={idx}
-                      className="border border-white/10 bg-[#040c16] p-5 space-y-3 rounded-sm"
+                      className="border border-dashed border-amber-300/35 bg-[#040c16] p-5 space-y-3 rounded-sm"
                     >
                       <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">
-                        {item.coast} Exclusive Spotlights
+                        {item.coast} · Empty Sponsor Slots
                       </span>
                       <h4 className="font-serif text-lg font-bold text-white">
-                        Available Beach Partner Slots
+                        Rent This Space (From BDS $30/wk)
                       </h4>
                       <p className="text-xs text-slate-300 font-light">
-                        Featured placement on beach condition pages including {item.sample}. Direct WhatsApp click or link to your booking desk.
+                        Sponsor slots open on beach pages including {item.sample}. Direct WhatsApp click or link to your booking desk.
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => setSponsorModalSlug(selectedBundle.beach.slug)}
-                        className="text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
-                      >
-                        Inquire for {item.coast} →
-                      </button>
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <Link
+                          href="/sponsor"
+                          className="text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
+                        >
+                          Rates &amp; Payment Info →
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setSponsorModalSlug(selectedBundle.beach.slug)}
+                          className="text-xs font-semibold uppercase tracking-wider text-cyan-300 hover:text-cyan-200 underline underline-offset-4"
+                        >
+                          Quick Inquiry
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
               )}
             </div>
           )}
+
+          {/* FEATURED ISLAND-WIDE CAR RENTAL PARTNERS */}
+          <section className="rounded-sm border border-white/15 bg-[#061220]/90 backdrop-blur-md p-6 sm:p-8 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-300">
+                  Getting Around Barbados
+                </p>
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-0.5">
+                  Featured Island Car Rental Partners
+                </h2>
+              </div>
+              <Link
+                href="/sponsor"
+                className="text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
+              >
+                Want your business featured here? View rates →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {ISLAND_PARTNERS.map((partner) => (
+                <div
+                  key={partner.id}
+                  className="flex flex-col justify-between rounded-sm border border-white/15 bg-[#040c16] p-6 space-y-4 transition hover:border-amber-300/50"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between text-[11px] uppercase tracking-wider">
+                      <span className="font-bold text-amber-300">{partner.badge}</span>
+                      <span className="text-slate-400">{partner.category}</span>
+                    </div>
+                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-white">
+                      {partner.name}
+                    </h3>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                      {partner.tagline}
+                    </p>
+                    <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
+                      {partner.description}
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {partner.highlights.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded-sm border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-slate-200"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <a
+                    href={partner.websiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
+                  >
+                    <span>{partner.ctaLabel}</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
 
           <AdUnit
             slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BEACH_BOTTOM || "4800798822"}
@@ -935,12 +1018,18 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
 
               <div className="lg:col-span-5 space-y-4 lg:border-l lg:border-white/10 lg:pl-6">
                 <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5">
+                  <Link
+                    href="/sponsor"
+                    className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-5 py-3 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
+                  >
+                    <span>Sponsorship Rates &amp; Info (/sponsor)</span>
+                  </Link>
                   <button
                     type="button"
                     onClick={() => setSponsorModalSlug(selectedBundle.beach.slug)}
-                    className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-5 py-3 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
+                    className="inline-flex items-center justify-center gap-2 rounded-sm border border-amber-300/60 bg-amber-300/10 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-amber-300 transition hover:bg-amber-300/20"
                   >
-                    <span>Sponsor a Beach Page</span>
+                    <span>Quick Sponsor Inquiry</span>
                   </button>
                   <a
                     href="https://www.digital-dads-llc.com/news/why-i-built-bim-beach-tracker"

@@ -1,0 +1,271 @@
+import { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft, CheckCircle2, ExternalLink, MessageCircle, Mail, Sparkles } from "lucide-react";
+import BarbadosFlag from "@/components/BarbadosFlag";
+import OceanBackground from "@/components/OceanBackground";
+import { ISLAND_PARTNERS } from "@/lib/sponsors";
+
+export const metadata: Metadata = {
+  title: "Sponsor a Beach Page & Advertising Rates | BimBeachTracker",
+  description:
+    "Rent an exclusive sponsor slot on BimBeachTracker.com. Transparent Barbados pricing starting at BDS $30/week or BDS $100/month to reach beachgoers across 46 Barbados beaches.",
+  alternates: {
+    canonical: "https://www.bimbeachtracker.com/sponsor",
+  },
+};
+
+const TIERS = [
+  {
+    name: "Single Beach Spotlight",
+    priceBds: "BDS $30 / week",
+    altPrice: "or BDS $100 / month ($50 USD)",
+    badge: "Most Popular for Local Spots",
+    description:
+      "Exclusive placement on 1 specific beach page (such as Pebbles Beach, Miami Beach, Accra, Mullins, or Bathsheba). Only 1 featured business per beach.",
+    features: [
+      "Exclusive business card on your chosen beach page",
+      "Direct 1-tap WhatsApp or booking website link",
+      "Visible right below live cameras & wave conditions",
+      "Same-day setup with zero long-term contracts",
+    ],
+    accentClass: "border-amber-300/50 bg-[#071525]/95",
+    badgeClass: "bg-amber-300 text-slate-950",
+  },
+  {
+    name: "Coast Bundle (3 to 5 Beaches)",
+    priceBds: "BDS $180 / month",
+    altPrice: "($90 USD / month)",
+    badge: "Best for Mobile Vendors & Tours",
+    description:
+      "Feature your business across multiple neighboring bays along the South Coast, West Coast, or East/North Coasts.",
+    features: [
+      "Placement on 3 to 5 beach pages along one coast",
+      "Direct WhatsApp, phone, or website CTA button",
+      "Ideal for mobile food trucks, surf schools, & snorkel boats",
+      "Cancel or swap beaches anytime",
+    ],
+    accentClass: "border-cyan-400/35 bg-[#061220]/95",
+    badgeClass: "bg-cyan-400/20 text-cyan-300 border border-cyan-400/40",
+  },
+  {
+    name: "Island-Wide Category Partner",
+    priceBds: "BDS $200 / month",
+    altPrice: "($100 USD / month)",
+    badge: "Full Island Reach (46 Beaches)",
+    description:
+      "Built for businesses that serve visitors across the entire island, including car rentals, catamaran cruises, and island tour operators.",
+    features: [
+      "Featured on the main BimBeachTracker dashboard",
+      "Visible across all 46 Barbados beach pages",
+      "Direct link to your fleet, rates, or booking page",
+      "Priority placement in the Local Partners directory",
+    ],
+    accentClass: "border-emerald-400/35 bg-[#061220]/95",
+    badgeClass: "bg-emerald-400/20 text-emerald-300 border border-emerald-400/40",
+  },
+];
+
+export default function SponsorPage() {
+  const whatsappHref =
+    "https://wa.me/12468508210?text=Hi!%20I%27d%20like%20to%20rent%20a%20sponsor%20slot%20on%20BimBeachTracker.com.%20Here%20is%20my%20business%20info%3A";
+  const mailtoHref =
+    "mailto:ryanb@digital-dads-llc.com?subject=BimBeachTracker.com%20Sponsor%20Slot%20Inquiry";
+
+  return (
+    <div className="relative min-h-screen bg-[#030d18] text-slate-100">
+      <OceanBackground />
+
+      <main className="relative z-10 mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-12">
+        {/* Top Navigation */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300 hover:text-cyan-200 transition"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to Live Beach Tracker</span>
+          </Link>
+          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-300">
+            <BarbadosFlag />
+            <span>BimBeachTracker Sponsorships</span>
+          </span>
+        </div>
+
+        {/* Hero */}
+        <section className="space-y-4">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">
+            Rent an Empty Sponsor Slot
+          </p>
+          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-white leading-tight">
+            Put Your Business Where Barbados Checks the Water Every Day
+          </h1>
+          <p className="text-base sm:text-lg text-slate-300 font-light max-w-3xl leading-relaxed">
+            BimBeachTracker.com is 100% free for locals and visitors checking live cameras, wave heights, and sargassum across all 46 Barbados beaches. Instead of paywalls or cluttered popups, empty sponsor slots on beach pages are open for genuine local businesses to rent.
+          </p>
+        </section>
+
+        {/* Payment Structure & Tiers */}
+        <section className="space-y-6">
+          <div className="border-b border-white/10 pb-3">
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white">
+              Transparent Payment Structure
+            </h2>
+            <p className="text-sm text-slate-300 font-light mt-1">
+              Simple weekly or monthly pricing in Barbados Dollars (BDS) or USD. No setup fees and no long-term lock-in contracts.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {TIERS.map((tier) => (
+              <div
+                key={tier.name}
+                className={`flex flex-col justify-between rounded-sm border p-6 space-y-5 ${tier.accentClass}`}
+              >
+                <div className="space-y-3">
+                  <span
+                    className={`inline-block rounded-sm px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${tier.badgeClass}`}
+                  >
+                    {tier.badge}
+                  </span>
+                  <h3 className="font-serif text-xl font-bold text-white">
+                    {tier.name}
+                  </h3>
+                  <div>
+                    <span className="text-2xl sm:text-3xl font-bold text-amber-300 block">
+                      {tier.priceBds}
+                    </span>
+                    <span className="text-xs text-slate-400">{tier.altPrice}</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
+                    {tier.description}
+                  </p>
+                  <ul className="space-y-2 pt-2 border-t border-white/10">
+                    {tier.features.map((feat) => (
+                      <li
+                        key={feat}
+                        className="flex items-start gap-2 text-xs text-slate-200"
+                      >
+                        <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <a
+                  href={`${whatsappHref}%20Interested%20in%20${encodeURIComponent(tier.name)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-4 py-3 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
+                >
+                  <span>Claim This Tier on WhatsApp</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* How Payment & Going Live Works */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="rounded-sm border border-white/15 bg-[#061220]/90 p-6 space-y-4">
+            <h2 className="font-serif text-2xl font-bold text-white flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-amber-300" />
+              <span>How Payment &amp; Setup Works</span>
+            </h2>
+            <ol className="space-y-3 text-sm text-slate-300 font-light list-decimal list-inside leading-relaxed">
+              <li>
+                <strong className="text-white font-semibold">Pick your beach or tier:</strong> Choose an empty beach page slot (like Miami Beach, Pebbles, Accra, or Mullins) or an island-wide spot.
+              </li>
+              <li>
+                <strong className="text-white font-semibold">Send your business details:</strong> Message us your business name, a 1 to 2 sentence description of what you offer, and your WhatsApp number or website link.
+              </li>
+              <li>
+                <strong className="text-white font-semibold">Flexible local payment:</strong> Pay weekly or monthly via local Barbados bank transfer, card invoice, or cash. No automatic lock-in contracts.
+              </li>
+              <li>
+                <strong className="text-white font-semibold">Go live the same day:</strong> Your listing goes live across the dashboard and beach pages immediately once confirmed.
+              </li>
+            </ol>
+          </div>
+
+          {/* Direct Contact Card */}
+          <div className="rounded-sm border border-amber-300/35 bg-[#071525]/95 p-6 flex flex-col justify-between space-y-5">
+            <div className="space-y-3">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">
+                How to Reach Out
+              </span>
+              <h2 className="font-serif text-2xl font-bold text-white">
+                Ready to Reserve Your Beach Space?
+              </h2>
+              <p className="text-sm text-slate-300 font-light leading-relaxed">
+                Reach out directly on WhatsApp or by email to check availability for a specific beach or request an island-wide spotlight. We reply quickly and can get your business live the same day.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-sm bg-emerald-400 px-5 py-3.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-emerald-300"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>WhatsApp +1 (246) 850-8210</span>
+              </a>
+              <a
+                href={mailtoHref}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-sm border border-white/25 bg-white/5 px-5 py-3 text-xs font-bold uppercase tracking-widest text-white transition hover:border-amber-300 hover:text-amber-300"
+              >
+                <Mail className="h-4 w-4" />
+                <span>Email ryanb@digital-dads-llc.com</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* Featured Island Partners Showcase */}
+        <section className="space-y-5 border-t border-white/15 pt-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
+              Current Featured Island Partners
+            </p>
+            <h2 className="font-serif text-2xl font-bold text-white mt-1">
+              Trusted Local Car Rental Partners on BimBeachTracker
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {ISLAND_PARTNERS.map((partner) => (
+              <div
+                key={partner.id}
+                className="rounded-sm border border-white/15 bg-[#061220]/90 p-6 flex flex-col justify-between space-y-4"
+              >
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                    {partner.badge} · {partner.category}
+                  </span>
+                  <h3 className="font-serif text-xl font-bold text-white">
+                    {partner.name}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
+                    {partner.description}
+                  </p>
+                </div>
+                <a
+                  href={partner.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
+                >
+                  <span>{partner.ctaLabel}</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

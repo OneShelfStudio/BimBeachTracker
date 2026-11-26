@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ExternalLink, X } from "lucide-react";
 import { BARBADOS_BEACHES } from "@/lib/beaches";
 
@@ -131,11 +132,25 @@ export default function SponsorInquiryModal({
               >
                 <option>Beach Bar / Restaurant</option>
                 <option>Chair &amp; Umbrella Rental</option>
+                <option>Car Rental / Island Transport</option>
                 <option>Local Food Truck / Cutters</option>
                 <option>Catamaran / Turtle Snorkel</option>
                 <option>Surf / Watersports Lessons</option>
               </select>
             </div>
+          </div>
+
+          <div className="rounded-sm border border-amber-300/25 bg-amber-300/5 px-3 py-2 flex items-center justify-between gap-2">
+            <span className="text-[11px] text-amber-200">
+              Empty beach sponsor slots start at BDS $30/wk or BDS $100/mo.
+            </span>
+            <Link
+              href="/sponsor"
+              onClick={onClose}
+              className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
+            >
+              View Payment Info →
+            </Link>
           </div>
 
           <div>

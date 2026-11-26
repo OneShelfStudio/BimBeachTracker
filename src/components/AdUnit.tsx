@@ -46,20 +46,28 @@ export default function AdUnit({
               <div className="space-y-0.5">
                 <p className="text-xs sm:text-sm font-serif font-bold text-white flex items-center gap-1.5 flex-wrap">
                   <BarbadosFlag />
-                  <span>Run a Beach Bar, Chair Rental, Catamaran Tour, or Restaurant in Barbados?</span>
+                  <span>Sponsor Slot Available: Rent This Space on BimBeachTracker</span>
                 </p>
                 <p className="text-xs text-slate-300">
-                  Feature your business right on BimBeachTracker for locals &amp; visitors checking the water today.
+                  Run a beach bar, chair rental, tour, or local business in Barbados? Feature your spot from BDS $30/week.
                 </p>
               </div>
-              <a
-                href="https://wa.me/12468508210?text=Hi%20Ryan!%20I'd%20like%20to%20feature%20my%20business%20on%20BimBeachTracker."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="shrink-0 px-4 py-2 rounded-sm bg-amber-300 hover:bg-amber-200 text-slate-950 font-bold text-xs uppercase tracking-wider transition shadow-md"
-              >
-                Sponsor a Beach Page →
-              </a>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Link
+                  href="/sponsor"
+                  className="px-4 py-2 rounded-sm bg-amber-300 hover:bg-amber-200 text-slate-950 font-bold text-xs uppercase tracking-wider transition shadow-md"
+                >
+                  Rates &amp; Sponsor Info →
+                </Link>
+                <a
+                  href="https://wa.me/12468508210?text=Hi%20Ryan!%20I'd%20like%20to%20rent%20a%20sponsor%20slot%20on%20BimBeachTracker."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-sm border border-emerald-400/50 bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-300 font-bold text-xs uppercase tracking-wider transition"
+                >
+                  WhatsApp
+                </a>
+              </div>
             </>
           ) : variant === 'game' ? (
             <>

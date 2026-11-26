@@ -12,7 +12,7 @@ import {
 import { BARBADOS_BEACHES, getBeachBySlug } from "@/lib/beaches";
 import { getCamerasForBeach, getNearestCameraNeighbor } from "@/lib/cameras";
 import { getIslandConditionsPayload } from "@/lib/openMeteo";
-import { getPartnerForBeach } from "@/lib/sponsors";
+import { getPartnerForBeach, ISLAND_PARTNERS } from "@/lib/sponsors";
 import { analyzeWindSurfaceEffect, predictInshoreWave } from "@/lib/scoring";
 import AdUnit from "@/components/AdUnit";
 import OceanBackground from "@/components/OceanBackground";
@@ -491,12 +491,12 @@ export default async function BeachStationDetailPage({
           </div>
         ) : null}
 
-        {/* Featured Local Beach Spot */}
-        <div className="rounded-sm border border-white/15 bg-[#06101b] p-6 sm:p-8 space-y-3">
+        {/* Featured Local Beach Spot / Empty Sponsor Slot */}
+        <div className="rounded-sm border border-dashed border-amber-300/40 bg-[#06101b] p-6 sm:p-8 space-y-3">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
             {partner.isSponsored
               ? `On the Sand · ${partner.category}`
-              : "Local Beach Guide"}
+              : "Empty Sponsor Slot · Rent This Space"}
           </span>
           <h3 className="font-serif text-2xl font-bold text-white">
             {partner.partnerName}
@@ -510,19 +510,73 @@ export default async function BeachStationDetailPage({
                 {partner.priceHint}
               </span>
             )}
-            <a
-              href={
-                partner.isSponsored
-                  ? partner.ctaUrl
-                  : "mailto:ryanb@digital-dads-llc.com?subject=BimBeachTracker%20Local%20Listing"
-              }
-              target={partner.isSponsored ? "_blank" : undefined}
-              rel={partner.isSponsored ? "noopener noreferrer" : undefined}
-              className="inline-flex items-center gap-1.5 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
+            {partner.isSponsored ? (
+              <a
+                href={partner.ctaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
+              >
+                <span>{partner.ctaLabel}</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            ) : (
+              <Link
+                href="/sponsor"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
+              >
+                <span>Rent This Space &amp; View Rates →</span>
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* Island-Wide Car Rental Partners */}
+        <div className="rounded-sm border border-white/15 bg-[#06101b] p-6 sm:p-8 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300">
+                Getting to {beach.name}
+              </p>
+              <h3 className="font-serif text-xl font-bold text-white">
+                Featured Island Car Rental Partners
+              </h3>
+            </div>
+            <Link
+              href="/sponsor"
+              className="text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
             >
-              <span>{partner.ctaLabel}</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+              Advertise here →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {ISLAND_PARTNERS.map((ip) => (
+              <div
+                key={ip.id}
+                className="rounded-sm border border-white/10 bg-[#040c16] p-4 flex flex-col justify-between space-y-3"
+              >
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                    {ip.badge}
+                  </span>
+                  <h4 className="font-serif text-lg font-bold text-white">
+                    {ip.name}
+                  </h4>
+                  <p className="text-xs text-slate-300 font-light leading-relaxed">
+                    {ip.description}
+                  </p>
+                </div>
+                <a
+                  href={ip.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
+                >
+                  <span>{ip.ctaLabel}</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            ))}
           </div>
         </div>
         </div>
