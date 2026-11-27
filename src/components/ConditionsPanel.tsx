@@ -30,6 +30,7 @@ import {
 } from "@/lib/scoring";
 import type { VerifiedCheckInRecord } from "@/lib/supabase";
 import PivotCard from "./PivotCard";
+import BeachAffiliateStrip from "./BeachAffiliateStrip";
 import type { CameraFreshnessInfo } from "@/app/api/camera-health/route";
 
 interface ConditionsPanelProps {
@@ -861,6 +862,9 @@ export default function ConditionsPanel({
             )}
           </div>
         </div>
+
+        {/* Non-Intrusive Contextual Travel Affiliates (Gracefully hidden when unconfigured) */}
+        <BeachAffiliateStrip beach={beach} compact />
       </div>
     </aside>
   );

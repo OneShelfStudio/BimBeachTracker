@@ -15,6 +15,7 @@ import { getIslandConditionsPayload } from "@/lib/openMeteo";
 import { getPartnerForBeach, ISLAND_PARTNERS } from "@/lib/sponsors";
 import { analyzeWindSurfaceEffect, predictInshoreWave } from "@/lib/scoring";
 import AdUnit from "@/components/AdUnit";
+import BeachAffiliateStrip from "@/components/BeachAffiliateStrip";
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
@@ -582,6 +583,9 @@ export default async function BeachStationDetailPage({
             ))}
           </div>
         </div>
+
+        {/* Non-Intrusive Contextual Travel Affiliates (Gracefully hidden when unconfigured) */}
+        <BeachAffiliateStrip beach={beach} />
 
         {/* Community Environmental Partner */}
         <div className="rounded-sm border border-emerald-400/30 bg-emerald-950/25 p-5 flex flex-wrap items-center justify-between gap-3">
