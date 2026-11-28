@@ -982,12 +982,18 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                       <span className="font-bold text-amber-300">{partner.badge}</span>
                       <span className="text-slate-400 truncate ml-2">{partner.category}</span>
                     </div>
-                    <div className="h-14 w-full rounded-sm bg-black/40 border border-white/10 px-3 py-2 flex items-center justify-start">
+                    <div
+                      className={`h-24 w-full rounded-sm px-4 py-3 flex items-center justify-center ${
+                        partner.logoTone === "light"
+                          ? "bg-white ring-1 ring-inset ring-slate-900/10"
+                          : "bg-gradient-to-br from-[#081729] via-[#040f1d] to-[#020810] ring-1 ring-inset ring-white/10"
+                      }`}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={partner.logoUrl}
                         alt={partner.name}
-                        className="max-h-10 max-w-full object-contain"
+                        className="max-h-16 max-w-full object-contain"
                         loading="lazy"
                       />
                     </div>

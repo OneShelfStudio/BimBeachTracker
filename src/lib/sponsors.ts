@@ -30,6 +30,7 @@ export interface IslandPartnerConfig {
   ctaLabel: string;
   badge: string;
   logoUrl: string;
+  logoTone: "light" | "dark";
 }
 
 export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
@@ -49,6 +50,7 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     ctaLabel: "Visit Time Out Rent-A-Car",
     badge: "Island-Wide Partner",
     logoUrl: "/images/partners/timeout-rent-a-car.png",
+    logoTone: "light",
   },
   {
     id: "ridge-car-rentals",
@@ -66,6 +68,7 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     ctaLabel: "Visit Ridge Car Rentals",
     badge: "Island-Wide Partner",
     logoUrl: "/images/partners/ridge-car-rentals.png",
+    logoTone: "dark",
   },
   {
     id: "gingara-barbados",
@@ -83,6 +86,7 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     ctaLabel: "Visit Gingara Barbados",
     badge: "Island-Wide Partner",
     logoUrl: "/images/partners/gingara-barbados.webp",
+    logoTone: "dark",
   },
   {
     id: "keep-barbados-clean",
@@ -100,6 +104,7 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     ctaLabel: "Visit KeepBarbadosClean.com",
     badge: "Official Sponsor",
     logoUrl: "/images/partners/keep-barbados-clean.png",
+    logoTone: "light",
   },
 ];
 

@@ -46,12 +46,18 @@ export default function PartnersPage() {
                   <span className="text-amber-300">{partner.badge}</span>
                   <span className="text-slate-400">{partner.category}</span>
                 </div>
-                <div className="h-16 w-full rounded-sm bg-black/40 border border-white/10 px-4 py-2 flex items-center justify-start">
+                <div
+                  className={`h-28 w-full rounded-sm px-6 py-4 flex items-center justify-center ${
+                    partner.logoTone === "light"
+                      ? "bg-white ring-1 ring-inset ring-slate-900/10"
+                      : "bg-gradient-to-br from-[#081729] via-[#040f1d] to-[#020810] ring-1 ring-inset ring-white/10"
+                  }`}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={partner.logoUrl}
                     alt={partner.name}
-                    className="max-h-12 max-w-full object-contain"
+                    className="max-h-20 max-w-full object-contain"
                     loading="lazy"
                   />
                 </div>
