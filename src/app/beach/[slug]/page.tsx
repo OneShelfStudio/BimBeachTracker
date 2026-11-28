@@ -553,16 +553,25 @@ export default async function BeachStationDetailPage({
               Advertise here →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {ISLAND_PARTNERS.map((ip) => (
               <div
                 key={ip.id}
                 className="rounded-sm border border-white/10 bg-[#040c16] p-4 flex flex-col justify-between space-y-3"
               >
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300 block">
                     {ip.badge}
                   </span>
+                  <div className="h-12 w-full rounded-sm bg-black/40 border border-white/10 px-3 py-1.5 flex items-center justify-start">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={ip.logoUrl}
+                      alt={ip.name}
+                      className="max-h-9 max-w-full object-contain"
+                      loading="lazy"
+                    />
+                  </div>
                   <h4 className="font-serif text-lg font-bold text-white">
                     {ip.name}
                   </h4>

@@ -971,18 +971,27 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
               {ISLAND_PARTNERS.map((partner) => (
                 <div
                   key={partner.id}
-                  className="flex flex-col justify-between rounded-sm border border-white/15 bg-[#040c16] p-6 space-y-4 transition hover:border-amber-300/50"
+                  className="flex flex-col justify-between rounded-sm border border-white/15 bg-[#040c16] p-5 space-y-4 transition hover:border-amber-300/50"
                 >
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-[11px] uppercase tracking-wider">
+                    <div className="flex items-center justify-between text-[10px] uppercase tracking-wider">
                       <span className="font-bold text-amber-300">{partner.badge}</span>
-                      <span className="text-slate-400">{partner.category}</span>
+                      <span className="text-slate-400 truncate ml-2">{partner.category}</span>
                     </div>
-                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-white">
+                    <div className="h-14 w-full rounded-sm bg-black/40 border border-white/10 px-3 py-2 flex items-center justify-start">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={partner.logoUrl}
+                        alt={partner.name}
+                        className="max-h-10 max-w-full object-contain"
+                        loading="lazy"
+                      />
+                    </div>
+                    <h3 className="font-serif text-lg sm:text-xl font-bold text-white">
                       {partner.name}
                     </h3>
                     <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">

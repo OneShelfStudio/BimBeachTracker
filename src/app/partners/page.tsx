@@ -35,7 +35,7 @@ export default function PartnersPage() {
         </section>
 
         {/* Featured Island Partners Grid */}
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {ISLAND_PARTNERS.map((partner) => (
             <div
               key={partner.id}
@@ -45,6 +45,15 @@ export default function PartnersPage() {
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest">
                   <span className="text-amber-300">{partner.badge}</span>
                   <span className="text-slate-400">{partner.category}</span>
+                </div>
+                <div className="h-16 w-full rounded-sm bg-black/40 border border-white/10 px-4 py-2 flex items-center justify-start">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={partner.logoUrl}
+                    alt={partner.name}
+                    className="max-h-12 max-w-full object-contain"
+                    loading="lazy"
+                  />
                 </div>
                 <h2 className="font-serif text-2xl font-bold text-white">
                   {partner.name}

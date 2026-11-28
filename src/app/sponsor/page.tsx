@@ -229,16 +229,25 @@ export default function SponsorPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {ISLAND_PARTNERS.map((partner) => (
               <div
                 key={partner.id}
                 className="rounded-sm border border-white/15 bg-[#061220]/90 p-6 flex flex-col justify-between space-y-4"
               >
-                <div className="space-y-2">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                <div className="space-y-2.5">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300 block">
                     {partner.badge} · {partner.category}
                   </span>
+                  <div className="h-14 w-full rounded-sm bg-black/40 border border-white/10 px-3 py-2 flex items-center justify-start">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={partner.logoUrl}
+                      alt={partner.name}
+                      className="max-h-10 max-w-full object-contain"
+                      loading="lazy"
+                    />
+                  </div>
                   <h3 className="font-serif text-xl font-bold text-white">
                     {partner.name}
                   </h3>

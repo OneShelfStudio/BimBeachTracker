@@ -29,6 +29,7 @@ export interface IslandPartnerConfig {
   websiteUrl: string;
   ctaLabel: string;
   badge: string;
+  logoUrl: string;
 }
 
 export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
@@ -47,6 +48,7 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     websiteUrl: "https://www.timeoutrentacar.com/",
     ctaLabel: "Visit Time Out Rent-A-Car",
     badge: "Island-Wide Partner",
+    logoUrl: "/images/partners/timeout-rent-a-car.png",
   },
   {
     id: "ridge-car-rentals",
@@ -63,6 +65,7 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     websiteUrl: "https://ridgecarrentals.com/",
     ctaLabel: "Visit Ridge Car Rentals",
     badge: "Island-Wide Partner",
+    logoUrl: "/images/partners/ridge-car-rentals.png",
   },
   {
     id: "gingara-barbados",
@@ -70,15 +73,33 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     category: "Featured Retreat & Cultural Experience",
     tagline: "Boutique Destination Dance & Cultural Retreat",
     description:
-      "An intimate 4-night, 5-day Urban Fusion dance and authentic Barbados cultural retreat (Feb 25 to Mar 1, 2027), capped at 20 guests with private catamaran cruising, beach days, and Bajan living.",
+      "Boutique Urban Fusion dance and authentic Barbados cultural retreat. Upcoming retreat runs Feb 25 to Mar 1, 2027 (capped at 20 guests), with future retreats currently being booked.",
     highlights: [
-      "Boutique Urban Fusion Retreat",
+      "Upcoming Retreat: Feb 25 to Mar 1, 2027",
+      "Future Retreats Now Booking",
       "Private Catamaran & Beach Days",
-      "Capped at 20 Guests",
     ],
     websiteUrl: "https://www.gingarakiz.com/",
     ctaLabel: "Visit Gingara Barbados",
     badge: "Island-Wide Partner",
+    logoUrl: "/images/partners/gingara-barbados.webp",
+  },
+  {
+    id: "keep-barbados-clean",
+    name: "Keep Barbados Clean",
+    category: "Community Environmental Partner",
+    tagline: "Island-Wide Beach & Community Cleanups",
+    description:
+      "BimBeachTracker & Digital Dads LLC are proud official sponsors of www.keepbarbadosclean.com, supporting island-wide beach cleanups and community action across Barbados.",
+    highlights: [
+      "Official Site Sponsor",
+      "Island-Wide Beach Cleanups",
+      "Community Action",
+    ],
+    websiteUrl: "https://www.keepbarbadosclean.com/",
+    ctaLabel: "Visit KeepBarbadosClean.com",
+    badge: "Official Sponsor",
+    logoUrl: "/images/partners/keep-barbados-clean.png",
   },
 ];
 
