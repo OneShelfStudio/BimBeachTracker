@@ -511,7 +511,133 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
         </section>
 
         {/* ========================================================================= */}
-        {/* 2. PROGRESSIVE BROWSE TABS: CAMERAS / ALL BEACHES / BUSINESS PARTNERSHIPS */}
+        {/* 2. FEATURED BARBADOS PARTNERS & QUICK PAGE NAVIGATION (HIGH ON MOBILE)    */}
+        {/* ========================================================================= */}
+        <section className="rounded-sm border border-white/15 bg-[#061220]/90 backdrop-blur-md p-5 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-300">
+                Trusted Local Businesses &amp; Experiences
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-0.5">
+                Featured Barbados Partners
+              </h2>
+            </div>
+            <Link
+              href="/sponsor"
+              className="text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
+            >
+              Want your business featured here? View rates →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {ISLAND_PARTNERS.map((partner) => (
+              <div
+                key={partner.id}
+                className="flex flex-col justify-between rounded-sm border border-white/15 bg-[#040c16] p-5 space-y-4 transition hover:border-amber-300/50"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between text-[10px] uppercase tracking-wider">
+                    <span className="font-bold text-amber-300">{partner.badge}</span>
+                    <span className="text-slate-400 truncate ml-2">{partner.category}</span>
+                  </div>
+                  <div
+                    className={`h-24 w-full rounded-sm px-4 py-3 flex items-center justify-center ${
+                      partner.logoTone === "light"
+                        ? "bg-white ring-1 ring-inset ring-slate-900/10"
+                        : "bg-gradient-to-br from-[#081729] via-[#040f1d] to-[#020810] ring-1 ring-inset ring-white/10"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={partner.logoUrl}
+                      alt={partner.name}
+                      className="max-h-16 max-w-full object-contain"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 className="font-serif text-lg sm:text-xl font-bold text-white">
+                    {partner.name}
+                  </h3>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                    {partner.tagline}
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
+                    {partner.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {partner.highlights.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-sm border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-slate-200"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <a
+                  href={partner.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
+                >
+                  <span>{partner.ctaLabel}</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* COMPACT 2x2 QUICK JUMP CARDS TO DEDICATED PAGES */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {[
+            {
+              href: "/cameras",
+              kicker: `${data.islandSummary.totalLiveCameras} Live Feeds`,
+              title: "Live Webcams",
+              desc: "Multi-angle cams across all 4 coasts.",
+            },
+            {
+              href: "/beaches",
+              kicker: `${data.beaches.length} Beaches`,
+              title: "All Beaches",
+              desc: "Search & sort by swim score.",
+            },
+            {
+              href: "/partners",
+              kicker: "Island-Wide",
+              title: "Partners",
+              desc: "Car rentals, retreats & sponsors.",
+            },
+            {
+              href: "/sponsor",
+              kicker: "From BDS $30/wk",
+              title: "Sponsor",
+              desc: "Rent an empty beach sponsor slot.",
+            },
+          ].map((card) => (
+            <Link
+              key={card.href}
+              href={card.href}
+              className="group rounded-sm border border-white/15 bg-[#061220]/90 p-4 sm:p-5 space-y-1 transition hover:border-amber-300/60"
+            >
+              <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-300 block">
+                {card.kicker}
+              </span>
+              <h3 className="font-serif text-base sm:text-lg font-bold text-white group-hover:text-amber-300 transition">
+                {card.title} →
+              </h3>
+              <p className="text-[11px] sm:text-xs text-slate-300 font-light line-clamp-2">{card.desc}</p>
+            </Link>
+          ))}
+        </section>
+
+        {/* ========================================================================= */}
+        {/* 3. PROGRESSIVE PREVIEW TABS: CAMERAS / BEACHES / BUSINESS PARTNERSHIPS     */}
         {/* ========================================================================= */}
         <section className="border-t border-white/15 pt-10 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-4">
@@ -564,10 +690,11 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
             </div>
           </div>
 
-          {/* TAB A: LIVE CAMERAS GRID */}
+          {/* TAB A: LIVE CAMERAS PREVIEW (4 FEATURED + LINK TO FULL /cameras PAGE) */}
           {activeBottomTab === "cameras" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {liveCamBeaches.map((item) => {
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {liveCamBeaches.slice(0, 4).map((item) => {
                 const cam = getPrimaryCameraForBeach(item.beach.slug);
                 const allCams = getCamerasForBeach(item.beach.slug);
                 if (!cam) return null;
@@ -642,13 +769,23 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                   </div>
                 );
               })}
+              </div>
+              <div className="flex justify-center pt-1">
+                <Link
+                  href="/cameras"
+                  className="inline-flex items-center justify-center rounded-sm border border-amber-300/60 bg-amber-300/10 px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-amber-300 hover:bg-amber-300 hover:text-slate-950 transition"
+                >
+                  View All {liveCamBeaches.length} Live Camera Bays →
+                </Link>
+              </div>
             </div>
           )}
 
-          {/* TAB B: ALL 20 BEACHES GRID */}
+          {/* TAB B: ALL BEACHES PREVIEW (6 FEATURED + LINK TO FULL /beaches PAGE) */}
           {activeBottomTab === "beaches" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredBeaches.map((item) => {
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredBeaches.slice(0, 6).map((item) => {
                 const isSelected = item.beach.slug === selectedBundle.beach.slug;
                 const primaryCam = getPrimaryCameraForBeach(item.beach.slug);
                 const allCams = getCamerasForBeach(item.beach.slug);
@@ -770,6 +907,15 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                   </article>
                 );
               })}
+              </div>
+              <div className="flex justify-center pt-1">
+                <Link
+                  href="/beaches"
+                  className="inline-flex items-center justify-center rounded-sm border border-amber-300/60 bg-amber-300/10 px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-amber-300 hover:bg-amber-300 hover:text-slate-950 transition"
+                >
+                  Browse All {filteredBeaches.length} Beaches Directory →
+                </Link>
+              </div>
             </div>
           )}
 
@@ -907,130 +1053,6 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
               )}
             </div>
           )}
-
-          {/* QUICK JUMP CARDS TO DEDICATED PAGES */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              {
-                href: "/cameras",
-                kicker: `${data.islandSummary.totalLiveCameras} Live Feeds`,
-                title: "Live Beach Webcams",
-                desc: "View multi-angle camera streams across all 4 coasts.",
-              },
-              {
-                href: "/beaches",
-                kicker: `${data.beaches.length} Beaches`,
-                title: "All Beaches Directory",
-                desc: "Search & sort every bay by swim score and wave height.",
-              },
-              {
-                href: "/partners",
-                kicker: "Island-Wide",
-                title: "Featured Partners",
-                desc: "Explore car rentals, retreats & community sponsors.",
-              },
-              {
-                href: "/sponsor",
-                kicker: "From BDS $30/wk",
-                title: "Sponsor a Beach",
-                desc: "Rent an empty beach slot & view transparent rates.",
-              },
-            ].map((card) => (
-              <Link
-                key={card.href}
-                href={card.href}
-                className="group rounded-sm border border-white/15 bg-[#061220]/90 p-5 space-y-1.5 transition hover:border-amber-300/60"
-              >
-                <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-300 block">
-                  {card.kicker}
-                </span>
-                <h3 className="font-serif text-lg font-bold text-white group-hover:text-amber-300 transition">
-                  {card.title} →
-                </h3>
-                <p className="text-xs text-slate-300 font-light">{card.desc}</p>
-              </Link>
-            ))}
-          </section>
-
-          {/* FEATURED ISLAND-WIDE PARTNERS */}
-          <section className="rounded-sm border border-white/15 bg-[#061220]/90 backdrop-blur-md p-6 sm:p-8 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-300">
-                  Trusted Local Businesses &amp; Experiences
-                </p>
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-0.5">
-                  Featured Barbados Partners
-                </h2>
-              </div>
-              <Link
-                href="/sponsor"
-                className="text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
-              >
-                Want your business featured here? View rates →
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {ISLAND_PARTNERS.map((partner) => (
-                <div
-                  key={partner.id}
-                  className="flex flex-col justify-between rounded-sm border border-white/15 bg-[#040c16] p-5 space-y-4 transition hover:border-amber-300/50"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-[10px] uppercase tracking-wider">
-                      <span className="font-bold text-amber-300">{partner.badge}</span>
-                      <span className="text-slate-400 truncate ml-2">{partner.category}</span>
-                    </div>
-                    <div
-                      className={`h-24 w-full rounded-sm px-4 py-3 flex items-center justify-center ${
-                        partner.logoTone === "light"
-                          ? "bg-white ring-1 ring-inset ring-slate-900/10"
-                          : "bg-gradient-to-br from-[#081729] via-[#040f1d] to-[#020810] ring-1 ring-inset ring-white/10"
-                      }`}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={partner.logoUrl}
-                        alt={partner.name}
-                        className="max-h-16 max-w-full object-contain"
-                        loading="lazy"
-                      />
-                    </div>
-                    <h3 className="font-serif text-lg sm:text-xl font-bold text-white">
-                      {partner.name}
-                    </h3>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
-                      {partner.tagline}
-                    </p>
-                    <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
-                      {partner.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {partner.highlights.map((item) => (
-                        <span
-                          key={item}
-                          className="rounded-sm border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-slate-200"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <a
-                    href={partner.websiteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
-                  >
-                    <span>{partner.ctaLabel}</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              ))}
-            </div>
-          </section>
 
           <AdUnit
             slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BEACH_BOTTOM || "4800798822"}
