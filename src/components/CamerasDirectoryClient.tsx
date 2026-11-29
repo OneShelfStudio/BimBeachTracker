@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Video } from "lucide-react";
+import { Maximize2, Video } from "lucide-react";
 import { IslandTelemetryPayload } from "@/lib/openMeteo";
 import { getCamerasForBeach, setStaleCameraIds } from "@/lib/cameras";
 import { plainStatusLabel, statusToneClass } from "@/lib/scoring";
 import CamHUDModal from "./CamHUDModal";
+import ImageLightboxModal from "./ImageLightboxModal";
 
 interface CamerasDirectoryClientProps {
   data: IslandTelemetryPayload;
@@ -16,6 +17,7 @@ export default function CamerasDirectoryClient({ data }: CamerasDirectoryClientP
   setStaleCameraIds(data.staleCameraIds);
   const [coastFilter, setCoastFilter] = useState<string>("All");
   const [camModalSlug, setCamModalSlug] = useState<string | null>(null);
+  const [zoomCam, setZoomCam] = useState<{ url: string; title: string; subtitle: string } | null>(null);
 
   const camBeaches = data.beaches.filter((b) => {
     const cams = getCamerasForBeach(b.beach.slug);
@@ -63,18 +65,35 @@ export default function CamerasDirectoryClient({ data }: CamerasDirectoryClientP
             >
               <div>
                 <div className="relative aspect-video w-full bg-black">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`${primaryCam.snapshotUrl}?t=${camCacheBust}`}
-                    alt={primaryCam.name}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                  <span className="absolute top-3 left-3 bg-black/80 border border-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setZoomCam({
+                        url: `${primaryCam.snapshotUrl}?t=${camCacheBust}`,
+                        title: item.beach.name,
+                        subtitle: `${primaryCam.name} · ${primaryCam.provider}`,
+                      })
+                    }
+                    aria-label={`Tap to zoom ${item.beach.name} webcam`}
+                    className="group block h-full w-full cursor-zoom-in"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`${primaryCam.snapshotUrl}?t=${camCacheBust}`}
+                      alt={primaryCam.name}
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-sm bg-black/80 border border-white/20 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white group-hover:border-amber-300 group-hover:text-amber-300 transition">
+                      <Maximize2 className="h-3 w-3" />
+                      <span>Zoom</span>
+                    </span>
+                  </button>
+                  <span className="pointer-events-none absolute top-3 left-3 bg-black/80 border border-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-300">
                     ● Live ({cams.length} {cams.length === 1 ? "Angle" : "Angles"})
                   </span>
                   <span
-                    className={`absolute top-3 right-3 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border ${tone}`}
+                    className={`pointer-events-none absolute top-3 right-3 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border ${tone}`}
                   >
                     {status.text}
                   </span>
@@ -120,6 +139,18 @@ export default function CamerasDirectoryClient({ data }: CamerasDirectoryClientP
           onClose={() => setCamModalSlug(null)}
         />
       )}
+
+      <div className="rounded-sm border border-white/10 bg-[#040c16] p-4 text-xs text-slate-300 leading-relaxed">
+        <strong className="text-amber-300">Webcam Ownership Disclaimer:</strong> BimBeachTracker does not own or operate these coastal webcam streams or images. For technical issues, outages, or inquiries regarding individual government beach cameras, please contact the Barbados National Conservation Commission (NCC) at (246) 536-0617, ncc@ncc.gov.bb, or www.nccbarbados.com.
+      </div>
+
+      <ImageLightboxModal
+        isOpen={Boolean(zoomCam)}
+        imageUrl={zoomCam?.url || ""}
+        title={zoomCam?.title || ""}
+        subtitle={zoomCam?.subtitle}
+        onClose={() => setZoomCam(null)}
+      />
     </div>
   );
 }

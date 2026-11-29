@@ -25,6 +25,7 @@ import ConditionsPanel from "./ConditionsPanel";
 import CamHUDModal from "./CamHUDModal";
 import SponsorInquiryModal from "./SponsorInquiryModal";
 import SafetyDirectoryModal from "./SafetyDirectoryModal";
+import DonateSupportCard from "./DonateSupportCard";
 import AdUnit from "./AdUnit";
 
 interface BimBeachDashboardProps {
@@ -40,6 +41,7 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
   const [activeFilter, setActiveFilter] = useState<QuickFilterKey>("all");
   const [coastFilter, setCoastFilter] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [camModalSlug, setCamModalSlug] = useState<string | null>(null);
   const [sponsorModalSlug, setSponsorModalSlug] = useState<string | null>(null);
   const [showSafetyModal, setShowSafetyModal] = useState(false);
@@ -123,6 +125,32 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
       "live-cam": b.filter((x) => x.beach.hasLiveCam).length,
     };
   }, [data.beaches]);
+
+  const searchMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return data.beaches
+      .filter((item) => {
+        const b = item.beach;
+        return (
+          b.name.toLowerCase().includes(q) ||
+          b.slug.replace(/-/g, " ").toLowerCase().includes(q) ||
+          b.parish.toLowerCase().includes(q) ||
+          b.coast.toLowerCase().includes(q) ||
+          b.tagline.toLowerCase().includes(q) ||
+          b.description.toLowerCase().includes(q) ||
+          (b.bestFor || []).some((t) => t.toLowerCase().includes(q))
+        );
+      })
+      .slice(0, 7);
+  }, [data.beaches, searchQuery]);
+
+  const handleSelectSearchMatch = (slug: string) => {
+    setCoastFilter("All");
+    setActiveFilter("all");
+    setSearchOpen(false);
+    handleSelectBeachAndScroll(slug, "panel");
+  };
 
   const filteredBeaches = useMemo(() => {
     return data.beaches.filter((item) => {
@@ -294,15 +322,59 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                 ))}
               </div>
 
-              <div className="relative w-full sm:w-56">
+              <div className="relative w-full sm:w-64 z-30">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setSearchOpen(true)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && searchMatches.length > 0) {
+                      e.preventDefault();
+                      handleSelectSearchMatch(searchMatches[0].beach.slug);
+                    } else if (e.key === "Escape") {
+                      setSearchOpen(false);
+                    }
+                  }}
                   placeholder="Search beach, turtles, shade..."
+                  aria-label="Search Barbados beaches"
                   className="w-full rounded-sm border border-white/15 bg-[#061526] pl-8 pr-3 py-2 text-xs text-white placeholder-slate-400 focus:border-amber-300 focus:outline-none"
                 />
+
+                {searchOpen && searchQuery.trim().length > 0 && (
+                  <div className="absolute left-0 right-0 top-full mt-1 max-h-72 overflow-y-auto rounded-sm border border-amber-300/40 bg-[#040e1a] shadow-2xl">
+                    {searchMatches.length > 0 ? (
+                      searchMatches.map((m) => (
+                        <button
+                          key={m.beach.slug}
+                          type="button"
+                          onClick={() => handleSelectSearchMatch(m.beach.slug)}
+                          className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left text-xs border-b border-white/10 last:border-b-0 hover:bg-amber-300/15 transition"
+                        >
+                          <div className="min-w-0">
+                            <span className="block font-semibold text-white truncate">
+                              {m.beach.name}
+                            </span>
+                            <span className="block text-[10px] text-slate-400">
+                              {m.beach.parish} · {m.beach.coast} Coast
+                            </span>
+                          </div>
+                          <span className="shrink-0 text-[10px] font-bold text-cyan-300">
+                            {m.inshoreWaveM.toFixed(2)}m
+                          </span>
+                        </button>
+                      ))
+                    ) : (
+                      <div className="px-3 py-3 text-xs text-slate-400">
+                        No beaches matched &quot;{searchQuery.trim()}&quot;
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -1053,6 +1125,8 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
               )}
             </div>
           )}
+
+          <DonateSupportCard />
 
           <AdUnit
             slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BEACH_BOTTOM || "4800798822"}

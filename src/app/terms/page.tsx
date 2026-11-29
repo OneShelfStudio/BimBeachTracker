@@ -64,7 +64,7 @@ export default function TermsPage() {
               </h3>
               <p>
                 Live camera snapshots are linked from publicly accessible coastal feeds operated by the{" "}
-                <strong className="text-white">Barbados National Conservation Commission (NCC) / IWCP</strong> and beachfront partners (such as Radisson Aquatica, Savvy on the Bay, Soup Bowl, and The Fish Pot). Cameras that go offline or stop updating are automatically hidden until they come back online.
+                <strong className="text-white">Barbados National Conservation Commission (NCC) / IWCP</strong> and beachfront partners (such as Radisson Aquatica, Savvy on the Bay, Soup Bowl, and The Fish Pot). BimBeachTracker does not own or operate these webcam feeds, and stale/offline feeds are automatically hidden. For issues or inquiries regarding individual government beach cameras, please contact the National Conservation Commission (NCC) at (246) 536-0617, ncc@ncc.gov.bb, or www.nccbarbados.com.
               </p>
             </div>
 

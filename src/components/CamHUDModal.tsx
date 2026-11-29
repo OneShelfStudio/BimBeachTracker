@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Camera, ExternalLink, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, Camera, ExternalLink, Maximize2, RefreshCw, X } from "lucide-react";
 import { BeachTelemetryBundle } from "@/lib/openMeteo";
 import { getCamerasForBeach } from "@/lib/cameras";
 import type { CameraFreshnessInfo } from "@/app/api/camera-health/route";
+import ImageLightboxModal from "./ImageLightboxModal";
 
 interface CamHUDModalProps {
   bundle: BeachTelemetryBundle | null;
@@ -16,6 +17,7 @@ export default function CamHUDModal({ bundle, onClose }: CamHUDModalProps) {
   const [refreshTick, setRefreshTick] = useState(0);
   const [activeCamIndex, setActiveCamIndex] = useState(0);
   const [freshnessMap, setFreshnessMap] = useState<Record<string, CameraFreshnessInfo>>({});
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
     if (!bundle) return;
@@ -117,9 +119,10 @@ export default function CamHUDModal({ bundle, onClose }: CamHUDModalProps) {
               type="button"
               onClick={onClose}
               aria-label="Close live camera"
-              className="rounded-sm border border-white/20 bg-white/5 p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-sm bg-amber-300 px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-950 transition hover:bg-amber-200"
             >
               <X className="h-4 w-4" />
+              <span>Close</span>
             </button>
           </div>
         </div>
@@ -151,12 +154,23 @@ export default function CamHUDModal({ bundle, onClose }: CamHUDModalProps) {
         {/* Camera Viewport */}
         <div className="relative aspect-video w-full bg-black overflow-hidden">
           {snapshotSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={snapshotSrc}
-              alt={`Live beach camera view of ${bundle.beach.name}`}
-              className="h-full w-full object-cover"
-            />
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(true)}
+              aria-label={`Tap to zoom ${bundle.beach.name} webcam`}
+              className="group relative block h-full w-full cursor-zoom-in"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={snapshotSrc}
+                alt={`Live beach camera view of ${bundle.beach.name}`}
+                className="h-full w-full object-cover"
+              />
+              <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-sm bg-black/80 border border-white/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white group-hover:border-amber-300 group-hover:text-amber-300 transition">
+                <Maximize2 className="h-3 w-3" />
+                <span>Tap to Zoom</span>
+              </span>
+            </button>
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-slate-400">
               <p className="text-sm font-semibold text-white">
@@ -192,31 +206,54 @@ export default function CamHUDModal({ bundle, onClose }: CamHUDModalProps) {
           </div>
         </div>
 
-        {/* Footer Info & Directions */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#08121e] px-5 py-3.5 text-xs text-slate-300">
-          <span>
-            Live coastal feed via {activeCamera?.provider || "IWCP Barbados"} · Auto-refreshes every 15s
-          </span>
-          <div className="flex items-center gap-4">
-            <Link
-              href={`/beach/${bundle.beach.slug}`}
-              className="inline-flex items-center gap-1 font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-4"
-            >
-              <span>Full {bundle.beach.name} Guide</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
-            <a
-              href={`https://www.google.com/maps/dir/?api=1&destination=${bundle.beach.lat},${bundle.beach.lon}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-sm bg-amber-300 px-4 py-2 font-bold uppercase tracking-wider text-slate-950 transition hover:bg-amber-200"
-            >
-              <span>Google Maps Directions</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+        {/* Footer Info, NCC Disclaimer & Directions */}
+        <div className="space-y-2.5 bg-[#08121e] px-5 py-3.5 text-xs text-slate-300 border-t border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>
+              Live coastal feed via {activeCamera?.provider || "IWCP Barbados"} · Auto-refreshes every 15s
+            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex items-center gap-1 rounded-sm border border-white/20 bg-white/5 px-3 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10 transition"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back</span>
+              </button>
+              <Link
+                href={`/beach/${bundle.beach.slug}`}
+                className="inline-flex items-center gap-1 font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-4"
+              >
+                <span>Full {bundle.beach.name} Guide</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${bundle.beach.lat},${bundle.beach.lon}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-amber-300 px-4 py-2 font-bold uppercase tracking-wider text-slate-950 transition hover:bg-amber-200"
+              >
+                <span>Google Maps Directions</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
           </div>
+          <p className="text-[11px] text-slate-400 leading-relaxed border-t border-white/10 pt-2">
+            <strong className="text-amber-300">Disclaimer:</strong> BimBeachTracker does not own or operate these coastal webcam images/streams. For issues with individual government beach cameras, contact the Barbados National Conservation Commission (NCC) at (246) 536-0617, ncc@ncc.gov.bb, or www.nccbarbados.com.
+          </p>
         </div>
       </div>
+
+      {snapshotSrc && (
+        <ImageLightboxModal
+          isOpen={lightboxOpen}
+          imageUrl={snapshotSrc}
+          title={activeCamera?.name || bundle.beach.name}
+          subtitle={`${bundle.beach.name} · ${activeCamera?.provider || "Coastal Feed"}`}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { CheckCircle2, ExternalLink, MessageCircle, Mail, Sparkles } from "lucid
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
+import DonateSupportCard from "@/components/DonateSupportCard";
 import { ISLAND_PARTNERS } from "@/lib/sponsors";
 
 export const metadata: Metadata = {
@@ -217,6 +218,9 @@ export default function SponsorPage() {
             </div>
           </div>
         </section>
+
+        {/* Direct Support / Custom Stripe Contribution */}
+        <DonateSupportCard />
 
         {/* Featured Island Partners Showcase */}
         <section className="space-y-5 border-t border-white/15 pt-8">

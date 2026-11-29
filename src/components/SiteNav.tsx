@@ -26,9 +26,14 @@ export default function SiteNav() {
           onClick={() => setMobileOpen(false)}
           className="flex items-center gap-2.5 group"
         >
-          <span className="h-2.5 w-2.5 bg-cyan-400 inline-block shrink-0 group-hover:bg-amber-300 transition" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/bim-beach-tracker-logo.png"
+            alt="BIM Beach Tracker Logo"
+            className="h-8 w-8 rounded-full border border-cyan-400/35 object-cover shrink-0 shadow-sm group-hover:border-amber-300 transition"
+          />
           <span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-cyan-200 group-hover:text-white transition">
-            BimBeachTracker
+            BIM Beach Tracker
           </span>
         </Link>
 

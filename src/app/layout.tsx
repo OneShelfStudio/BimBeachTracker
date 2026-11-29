@@ -28,13 +28,25 @@ export const metadata: Metadata = {
     google: "D5XfLK3OOCGFon_cxfj51r-nDDsslFa_J-C_ruN2Vi0",
   },
   openGraph: {
-    title: "BimBeachTracker | Real-Time Barbados Coastal Guide",
+    title: "BIM Beach Tracker | Real-Time Barbados Coastal Guide",
     description:
       "All 46 Barbados beaches mapped with 40+ live webcams, real-time tides, wave heights, and sargassum seaweed tracking.",
     url: "https://www.bimbeachtracker.com",
-    siteName: "BimBeachTracker",
+    siteName: "BIM Beach Tracker",
     locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "/images/bim-beach-tracker-logo.png",
+        width: 512,
+        height: 512,
+        alt: "BIM Beach Tracker Logo",
+      },
+    ],
+  },
+  icons: {
+    icon: "/images/bim-beach-tracker-logo.png",
+    apple: "/images/bim-beach-tracker-logo.png",
   },
   twitter: {
     card: "summary_large_image",

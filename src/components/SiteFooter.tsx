@@ -8,10 +8,15 @@ export default function SiteFooter() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand & Mission */}
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 bg-cyan-400 inline-block" />
+            <div className="flex items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/bim-beach-tracker-logo.png"
+                alt="BIM Beach Tracker Logo"
+                className="h-8 w-8 rounded-full border border-cyan-400/35 object-cover shrink-0"
+              />
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-200">
-                BimBeachTracker
+                BIM Beach Tracker
               </span>
             </div>
             <p className="text-xs text-slate-300 font-light leading-relaxed">

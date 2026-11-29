@@ -19,6 +19,7 @@ import BeachAffiliateStrip from "@/components/BeachAffiliateStrip";
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
+import ZoomableCamImage from "@/components/ZoomableCamImage";
 
 export const revalidate = 300;
 
@@ -426,14 +427,12 @@ export default async function BeachStationDetailPage({
                   key={cam.id}
                   className="overflow-hidden rounded-sm border border-white/15 bg-black"
                 >
-                  <div className="aspect-video w-full bg-black">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`${cam.snapshotUrl}?t=${camCacheBust}`}
-                      alt={cam.name}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
+                  <ZoomableCamImage
+                    src={`${cam.snapshotUrl}?t=${camCacheBust}`}
+                    alt={cam.name}
+                    title={`${beach.name} · ${cam.viewAngleLabel || cam.name}`}
+                    subtitle={`Live feed via ${cam.provider}`}
+                  />
                   <div className="flex items-center justify-between p-4 text-xs">
                     <div>
                       <span className="font-bold text-white block">
@@ -450,6 +449,9 @@ export default async function BeachStationDetailPage({
                 </div>
               ))}
             </div>
+            <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
+              <strong className="text-amber-300">Webcam Ownership Notice:</strong> BimBeachTracker does not own or operate these coastal webcam feeds. For issues with individual government beach cameras, please contact the Barbados National Conservation Commission (NCC) at (246) 536-0617, ncc@ncc.gov.bb, or www.nccbarbados.com.
+            </p>
           </div>
         ) : nearestCam ? (
           <div className="rounded-sm border border-white/15 bg-[#06101b] p-6 sm:p-8 space-y-4">

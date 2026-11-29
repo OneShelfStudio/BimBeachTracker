@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
+import DonateSupportCard from "@/components/DonateSupportCard";
 import { ISLAND_PARTNERS } from "@/lib/sponsors";
 
 export const metadata: Metadata = {
@@ -115,6 +116,9 @@ export default function PartnersPage() {
             View Rates &amp; Rent Space →
           </Link>
         </section>
+
+        {/* Direct Support / Custom Stripe Contribution */}
+        <DonateSupportCard />
 
         {/* KeepBarbadosClean.com Sponsor Callout */}
         <section className="rounded-sm border border-emerald-400/35 bg-emerald-950/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

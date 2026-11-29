@@ -31,6 +31,7 @@ import {
 import type { VerifiedCheckInRecord } from "@/lib/supabase";
 import PivotCard from "./PivotCard";
 import BeachAffiliateStrip from "./BeachAffiliateStrip";
+import ImageLightboxModal from "./ImageLightboxModal";
 import type { CameraFreshnessInfo } from "@/app/api/camera-health/route";
 
 interface ConditionsPanelProps {
@@ -59,6 +60,7 @@ export default function ConditionsPanel({
     "tides" | "details" | "food" | "report" | null
   >("tides");
   const [copiedShare, setCopiedShare] = useState(false);
+  const [heroZoomOpen, setHeroZoomOpen] = useState(false);
 
   // Simple 2-tap community report state
   const [recentReports, setRecentReports] = useState<VerifiedCheckInRecord[]>([]);
@@ -224,14 +226,21 @@ export default function ConditionsPanel({
     <aside className="flex flex-col rounded-sm border border-white/15 bg-[#061220]/95 backdrop-blur-md shadow-2xl overflow-hidden">
       {/* 1. Live Camera / Photo Header */}
       <div className="relative aspect-[16/9] w-full bg-black overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={heroImageSrc}
-          alt={beach.name}
-          className="h-full w-full object-cover"
-          loading="lazy"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#061220] via-[#061220]/40 to-transparent" />
+        <button
+          type="button"
+          onClick={() => setHeroZoomOpen(true)}
+          aria-label={`Tap to zoom ${beach.name} image`}
+          className="block h-full w-full cursor-zoom-in"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={heroImageSrc}
+            alt={beach.name}
+            className="h-full w-full object-cover"
+            loading="lazy"
+          />
+        </button>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061220] via-[#061220]/40 to-transparent" />
 
         {beach.hasLiveCam && primaryCam ? (
           <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2">
@@ -866,6 +875,18 @@ export default function ConditionsPanel({
         {/* Non-Intrusive Contextual Travel Affiliates (Gracefully hidden when unconfigured) */}
         <BeachAffiliateStrip beach={beach} compact />
       </div>
+
+      <ImageLightboxModal
+        isOpen={heroZoomOpen}
+        imageUrl={heroImageSrc}
+        title={beach.name}
+        subtitle={
+          beach.hasLiveCam && primaryCam
+            ? `${primaryCam.name} · ${primaryCam.provider}`
+            : `${beach.parish} · ${beach.coast} Coast`
+        }
+        onClose={() => setHeroZoomOpen(false)}
+      />
     </aside>
   );
 }
