@@ -68,7 +68,7 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     ctaLabel: "Visit Ridge Car Rentals",
     badge: "Island-Wide Partner",
     logoUrl: "/images/partners/ridge-car-rentals.png",
-    logoTone: "dark",
+    logoTone: "light",
   },
   {
     id: "gingara-barbados",
