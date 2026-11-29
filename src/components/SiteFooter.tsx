@@ -48,6 +48,11 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/weather" className="hover:text-white transition">
+                  Barbados Beach Weather &amp; 7-Day Forecast
+                </Link>
+              </li>
+              <li>
                 <Link href="/cameras" className="hover:text-white transition">
                   Live Beach Webcams
                 </Link>

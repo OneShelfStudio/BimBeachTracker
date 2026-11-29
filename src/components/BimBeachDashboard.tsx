@@ -569,6 +569,7 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                   data.hourlyForecastByCoast?.[selectedBundle.beach.coast] ||
                   data.hourlyForecast
                 }
+                dailyForecast={data.dailyForecastByCoast?.[selectedBundle.beach.coast]}
                 onSelectBeachSlug={(slug) => handleSelectBeachAndScroll(slug, "none")}
                 onOpenLiveCam={(slug) => setCamModalSlug(slug)}
                 onOpenSponsorModal={(slug) => setSponsorModalSlug(slug)}

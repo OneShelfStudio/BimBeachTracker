@@ -3,6 +3,7 @@ import { BARBADOS_BEACHES, getBeachBySlug } from "../beaches";
 import { findBestPivotBeach } from "../pivot";
 import {
   computeVectorExposure,
+  describeWmoWeatherCode,
   RawMarineTelemetry,
   scoreBeachConditions,
 } from "../scoring";
@@ -90,5 +91,29 @@ describe("BimBeachCheck Marine & Pivot Telemetry Engine", () => {
     expect(pivot!.estimatedDriveMinutes).toBeGreaterThanOrEqual(4);
     expect(pivot!.estimatedDriveMinutes).toBeLessThanOrEqual(25);
     expect(pivot!.reasonHeadline).toContain("Pivot to");
+  });
+
+  it("maps WMO weather codes into human-readable sky labels and tones", () => {
+    expect(describeWmoWeatherCode(0)).toEqual({
+      label: "Clear Sunny Sky",
+      shortLabel: "Sunny",
+      tone: "good",
+    });
+    expect(describeWmoWeatherCode(2)).toEqual({
+      label: "Partly Cloudy",
+      shortLabel: "Partly Cloudy",
+      tone: "good",
+    });
+    expect(describeWmoWeatherCode(80)).toEqual({
+      label: "Passing Tropical Showers",
+      shortLabel: "Showers",
+      tone: "ok",
+    });
+    expect(describeWmoWeatherCode(95)).toEqual({
+      label: "Thunderstorm Advisory",
+      shortLabel: "T-Storm",
+      tone: "bad",
+    });
+    expect(describeWmoWeatherCode(undefined).shortLabel).toBe("Fair");
   });
 });

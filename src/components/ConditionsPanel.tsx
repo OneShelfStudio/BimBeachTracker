@@ -7,17 +7,21 @@ import {
   ChevronDown,
   Clock,
   Compass,
+  Droplets,
   ExternalLink,
   MessageCircle,
   MessageSquarePlus,
   Navigation,
   Share2,
+  Sun,
   Video,
   Wind,
 } from "lucide-react";
+import { getBeachBySlug } from "@/lib/beaches";
 import {
   BarbadosTideSchedule,
   BeachTelemetryBundle,
+  DailyCoastForecastPoint,
   HourlyForecastPoint,
 } from "@/lib/openMeteo";
 import { getCamerasForBeach, getNearestCameraNeighbor } from "@/lib/cameras";
@@ -38,6 +42,7 @@ interface ConditionsPanelProps {
   bundle: BeachTelemetryBundle;
   tideSchedule: BarbadosTideSchedule;
   hourlyForecast?: HourlyForecastPoint[];
+  dailyForecast?: DailyCoastForecastPoint[];
   onSelectBeachSlug: (slug: string) => void;
   onOpenLiveCam: (slug: string) => void;
   onOpenSponsorModal: (slug: string) => void;
@@ -48,12 +53,14 @@ export default function ConditionsPanel({
   bundle,
   tideSchedule,
   hourlyForecast,
+  dailyForecast,
   onSelectBeachSlug,
   onOpenLiveCam,
   onOpenSponsorModal,
   onReportSubmitted,
 }: ConditionsPanelProps) {
   const { beach, marine } = bundle;
+  const fullBeach = getBeachBySlug(beach.slug) || beach;
   const allCameras = getCamerasForBeach(beach.slug);
   const [freshnessMap, setFreshnessMap] = useState<Record<string, CameraFreshnessInfo>>({});
   const [openSection, setOpenSection] = useState<
@@ -417,24 +424,35 @@ export default function ConditionsPanel({
           </p>
         </div>
 
-        {/* 24-HOUR SWELL & TIDE FORECAST TIMELINE */}
+        {/* 24-HOUR WAVE, WEATHER & 7-DAY COAST OUTLOOK */}
         {hourlyForecast && hourlyForecast.length > 0 && (
           <div className="rounded-sm border border-white/10 bg-[#040e1b] p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-amber-300" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-                  24-Hour Wave Forecast &amp; Tides
+                  24-Hour Wave &amp; Weather Forecast
                 </h3>
               </div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Hourly Planning
-              </span>
+              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-slate-300">
+                {marine.weatherLabel && (
+                  <span className="inline-flex items-center gap-1 rounded-sm border border-white/10 bg-white/5 px-2 py-0.5 text-amber-200">
+                    <Sun className="h-3 w-3 text-amber-300" />
+                    {marine.weatherLabel}
+                  </span>
+                )}
+                {marine.airTempC !== undefined && (
+                  <span className="text-slate-300">
+                    {marine.airTempC.toFixed(0)}°C /{" "}
+                    {Math.round((marine.airTempC * 9) / 5 + 32)}°F
+                  </span>
+                )}
+              </div>
             </div>
 
             <div className="flex gap-2 overflow-x-auto pb-2 pt-1 scrollbar-thin scrollbar-thumb-white/20">
               {hourlyForecast.slice(0, 16).map((pt, idx) => {
-                const predM = predictInshoreWave(beach, pt);
+                const predM = predictInshoreWave(fullBeach, pt);
                 const tone =
                   predM <= 0.3
                     ? "text-emerald-300 border-emerald-500/30 bg-emerald-950/20"
@@ -444,12 +462,20 @@ export default function ConditionsPanel({
                 return (
                   <div
                     key={idx}
-                    className={`shrink-0 w-16 text-center rounded-sm border p-2 space-y-1.5 ${tone}`}
+                    className={`shrink-0 w-20 text-center rounded-sm border p-2 space-y-1 ${tone}`}
                   >
                     <div className="text-[11px] font-bold text-slate-300">
                       {pt.hourLabel}
                     </div>
                     <div className="text-xs font-bold">{predM.toFixed(2)}m</div>
+                    <div className="text-[10px] text-slate-200 font-medium">
+                      {pt.temperatureC !== undefined
+                        ? `${Math.round(pt.temperatureC)}°C`
+                        : `${Math.round(pt.windSpeedKmh)} km/h`}
+                      {pt.rainChancePct !== undefined && pt.rainChancePct > 0
+                        ? ` · ${Math.round(pt.rainChancePct)}%`
+                        : ""}
+                    </div>
                     <div className="text-[9px] uppercase tracking-wider text-slate-400 font-medium">
                       {Math.round(pt.windSpeedKmh)} km/h
                     </div>
@@ -457,8 +483,50 @@ export default function ConditionsPanel({
                 );
               })}
             </div>
+
+            {dailyForecast && dailyForecast.length > 0 && (
+              <div className="pt-2 border-t border-white/10 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                    7-Day {beach.coast} Coast Outlook
+                  </span>
+                  <Link
+                    href="/weather"
+                    className="text-[10px] font-semibold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-2"
+                  >
+                    Full Island Weather ↗
+                  </Link>
+                </div>
+                <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-white/20">
+                  {dailyForecast.map((day) => (
+                    <div
+                      key={day.dateIso}
+                      className="shrink-0 w-24 rounded-sm border border-white/10 bg-white/[0.03] p-2 text-center space-y-1"
+                    >
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                        {day.dayLabel}
+                      </div>
+                      <div className="text-[11px] font-semibold text-white truncate" title={day.weatherLabel}>
+                        {day.weatherLabel}
+                      </div>
+                      <div className="text-[11px] text-amber-300 font-bold">
+                        {Math.round(day.tempMaxC)}° / {Math.round(day.tempMinC)}°C
+                      </div>
+                      <div className="text-[9px] text-slate-400 flex items-center justify-center gap-1">
+                        <Droplets className="h-2.5 w-2.5 text-cyan-300" />
+                        <span>{Math.round(day.rainChanceMaxPct)}%</span>
+                        {day.waveHeightMaxM !== undefined && (
+                          <span>· {day.waveHeightMaxM.toFixed(1)}m</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <p className="text-[11px] text-slate-400 font-light">
-              Predicted inshore wave height adjusted for reef protection and trade wind angle.
+              Predicted inshore wave height adjusted for reef protection and trade wind angle. Weather via Open-Meteo &amp; MET Norway.
             </p>
           </div>
         )}
@@ -596,18 +664,23 @@ export default function ConditionsPanel({
                   </div>
                   {(marine.airTempC !== undefined ||
                     marine.windGustsKmh !== undefined ||
-                    marine.uvIndex !== undefined) && (
+                    marine.uvIndex !== undefined ||
+                    marine.weatherLabel !== undefined) && (
                     <>
                       <div>
                         <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
-                          Air Temp &amp; UV Index
+                          Sky, Air Temp &amp; UV
                         </span>
                         <span className="text-sm font-bold text-white">
+                          {marine.weatherLabel ? `${marine.weatherLabel} · ` : ""}
                           {marine.airTempC !== undefined
                             ? `${marine.airTempC.toFixed(1)}°C (${Math.round(
                                 (marine.airTempC * 9) / 5 + 32
                               )}°F)`
                             : "Warm Coastal"}
+                          {marine.feelsLikeC !== undefined
+                            ? ` · Feels ${marine.feelsLikeC.toFixed(0)}°C`
+                            : ""}
                           {marine.uvIndex !== undefined
                             ? ` · UV ${marine.uvIndex.toFixed(1)}`
                             : ""}
@@ -615,14 +688,17 @@ export default function ConditionsPanel({
                       </div>
                       <div>
                         <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
-                          Wind Gusts &amp; Surface Flow
+                          Humidity, Rain &amp; Gusts
                         </span>
                         <span className="text-sm font-bold text-white">
+                          {marine.humidityPct !== undefined
+                            ? `${Math.round(marine.humidityPct)}% RH`
+                            : "Tropical"}
+                          {marine.precipitationMm !== undefined && marine.precipitationMm > 0
+                            ? ` · ${marine.precipitationMm.toFixed(1)}mm rain`
+                            : " · Dry"}
                           {marine.windGustsKmh !== undefined
-                            ? `Gusts ${Math.round(marine.windGustsKmh)} km/h`
-                            : "Steady Trades"}
-                          {marine.oceanCurrentKmh !== undefined
-                            ? ` · Current ${marine.oceanCurrentKmh.toFixed(1)} km/h`
+                            ? ` · Gusts ${Math.round(marine.windGustsKmh)} km/h`
                             : ""}
                         </span>
                       </div>

@@ -40,11 +40,12 @@ export default function TermsPage() {
           <div className="space-y-4 text-sm text-slate-300 font-light leading-relaxed">
             <div className="border-l-2 border-cyan-400 pl-4 space-y-1">
               <h3 className="font-bold text-white">
-                Ocean Waves, Swell, Wind &amp; Weather (Open-Meteo)
+                Ocean Waves, Swell, Wind &amp; Weather (Open-Meteo &amp; MET Norway)
               </h3>
               <p>
-                Live offshore wave heights, swell direction, swell period, wind speed, gusts, air temperature, water temperature, UV index, and ocean currents are pulled from{" "}
-                <strong className="text-white">Open-Meteo Marine &amp; Weather APIs</strong> (open-meteo.com). Our coastal model then translates offshore swell and wind angles into estimated nearshore conditions for each of the 46 beaches based on bay orientation and reef shelter.
+                Live offshore wave heights, swell direction, swell period, wind speed, gusts, air temperature, feels-like temperature, humidity, precipitation, sky conditions, 7-day coastal forecasts, water temperature, UV index, and ocean currents are pulled from{" "}
+                <strong className="text-white">Open-Meteo Marine &amp; Weather APIs</strong> (open-meteo.com), with atmospheric fallback telemetry from{" "}
+                <strong className="text-white">MET Norway</strong> (api.met.no). Our coastal model then translates offshore swell and wind angles into estimated nearshore conditions for each of the 46 beaches based on bay orientation and reef shelter.
               </p>
             </div>
 

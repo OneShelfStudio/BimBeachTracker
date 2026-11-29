@@ -4,6 +4,7 @@ import { findBestPivotBeach, SafePivotRecommendation } from "./pivot";
 import {
   AIVisionGrade,
   ComputedBeachTelemetry,
+  describeWmoWeatherCode,
   RawMarineTelemetry,
   scoreBeachConditions,
 } from "./scoring";
@@ -37,6 +38,24 @@ export interface HourlyForecastPoint {
   swellDirectionDeg: number;
   windSpeedKmh: number;
   windDirectionDeg: number;
+  temperatureC?: number;
+  rainChancePct?: number;
+  weatherCode?: number;
+  weatherLabel?: string;
+}
+
+export interface DailyCoastForecastPoint {
+  dateIso: string;
+  dayLabel: string;
+  weatherCode: number;
+  weatherLabel: string;
+  tempMaxC: number;
+  tempMinC: number;
+  rainChanceMaxPct: number;
+  rainMm: number;
+  uvMax: number;
+  windMaxKmh: number;
+  waveHeightMaxM: number;
 }
 
 export interface IslandConditionsPayload {
@@ -52,6 +71,8 @@ export interface IslandConditionsPayload {
   hourlyForecast: HourlyForecastPoint[];
   /** Coast-specific 24-hour hourly offshore marine and wind envelopes */
   hourlyForecastByCoast?: Record<CoastSector, HourlyForecastPoint[]>;
+  /** Coast-specific 7-day future weather and wave outlook */
+  dailyForecastByCoast?: Record<CoastSector, DailyCoastForecastPoint[]>;
   islandSummary: {
     totalBeaches: number;
     greenCount: number;
@@ -214,6 +235,49 @@ async function fetchBarbadosTideSchedule(forceFresh = false): Promise<BarbadosTi
  * Fetches live wave height, wind wave height, swell, ocean current, SST, air temp, wind & UV
  * from Open-Meteo Marine & Forecast APIs for all 46 Barbados beaches.
  */
+async function fetchMetNorwayBarbadosFallback(): Promise<{
+  airTempC: number;
+  windSpeedKmh: number;
+  windDirectionDeg: number;
+  humidityPct: number;
+  weatherLabel: string;
+} | null> {
+  try {
+    const res = await fetch(
+      "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=13.1939&lon=-59.5432",
+      {
+        headers: {
+          "User-Agent": "BimBeachTracker/1.0 (https://www.bimbeachtracker.com)",
+        },
+        next: { revalidate: 300 },
+      }
+    );
+    if (!res.ok) return null;
+    const json = await res.json();
+    const first = json?.properties?.timeseries?.[0]?.data;
+    const details = first?.instant?.details;
+    if (!details) return null;
+    const symbolCode = String(first?.next_1_hours?.summary?.symbol_code || "");
+    const weatherLabel = symbolCode.includes("thunder")
+      ? "Thunderstorm Advisory"
+      : symbolCode.includes("rain") || symbolCode.includes("shower")
+      ? "Passing Tropical Showers"
+      : symbolCode.includes("cloudy")
+      ? "Partly Cloudy"
+      : "Mostly Clear";
+
+    return {
+      airTempC: Number(details.air_temperature ?? 28.5),
+      windSpeedKmh: Math.round(Number(details.wind_speed ?? 6) * 3.6),
+      windDirectionDeg: Number(details.wind_from_direction ?? 100),
+      humidityPct: Number(details.relative_humidity ?? 74),
+      weatherLabel,
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function fetchRawMarineForBeaches(
   beaches: BeachDefinition[],
   forceFresh = false
@@ -227,7 +291,7 @@ async function fetchRawMarineForBeaches(
 
   try {
     const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lats}&longitude=${lons}&current=wave_height,wind_wave_height,swell_wave_height,swell_wave_direction,swell_wave_period,ocean_current_velocity,sea_surface_temperature&cell_selection=sea&timezone=America%2FBarbados`;
-    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index&timezone=America%2FBarbados`;
+    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,cloud_cover,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index&timezone=America%2FBarbados`;
 
     const [marineRes, weatherRes] = await Promise.all([
       fetch(marineUrl, fetchOpts),
@@ -257,6 +321,11 @@ async function fetchRawMarineForBeaches(
               : `${rawTime}-04:00`
           ).toISOString()
         : nowIso;
+      const weatherCode =
+        wCurr.weather_code !== undefined && wCurr.weather_code !== null
+          ? Number(wCurr.weather_code)
+          : undefined;
+      const weatherDesc = describeWmoWeatherCode(weatherCode);
 
       result[beach.slug] = {
         waveHeightM: Number(mCurr.wave_height ?? 1.35),
@@ -278,6 +347,24 @@ async function fetchRawMarineForBeaches(
           wCurr.temperature_2m !== undefined && wCurr.temperature_2m !== null
             ? Number(wCurr.temperature_2m)
             : undefined,
+        feelsLikeC:
+          wCurr.apparent_temperature !== undefined && wCurr.apparent_temperature !== null
+            ? Number(wCurr.apparent_temperature)
+            : undefined,
+        humidityPct:
+          wCurr.relative_humidity_2m !== undefined && wCurr.relative_humidity_2m !== null
+            ? Number(wCurr.relative_humidity_2m)
+            : undefined,
+        cloudCoverPct:
+          wCurr.cloud_cover !== undefined && wCurr.cloud_cover !== null
+            ? Number(wCurr.cloud_cover)
+            : undefined,
+        precipitationMm:
+          wCurr.precipitation !== undefined && wCurr.precipitation !== null
+            ? Number(wCurr.precipitation)
+            : undefined,
+        weatherCode,
+        weatherLabel: weatherDesc.label,
         uvIndex:
           wCurr.uv_index !== undefined && wCurr.uv_index !== null
             ? Number(wCurr.uv_index)
@@ -292,6 +379,7 @@ async function fetchRawMarineForBeaches(
 
     return { map: result, isLive: true };
   } catch {
+    const metBackup = await fetchMetNorwayBarbadosFallback();
     const fallbackMap: Record<string, RawMarineTelemetry> = {};
     beaches.forEach((beach) => {
       const isEast = beach.coast === "East/Southeast" || beach.coast === "North";
@@ -300,9 +388,12 @@ async function fetchRawMarineForBeaches(
         swellHeightM: isEast ? 1.7 : 1.25,
         swellDirectionDeg: 114,
         swellPeriodSec: 9.4,
-        windSpeedKmh: 25,
-        windDirectionDeg: 108,
+        windSpeedKmh: metBackup?.windSpeedKmh ?? 25,
+        windDirectionDeg: metBackup?.windDirectionDeg ?? 108,
         waterTempC: 28.3,
+        airTempC: metBackup?.airTempC ?? 28.5,
+        humidityPct: metBackup?.humidityPct ?? 74,
+        weatherLabel: metBackup?.weatherLabel ?? "Warm Trade-Wind Breeze",
         timestampIso: nowIso,
       };
     });
@@ -433,6 +524,10 @@ function parseHourlySeries(mHourly: any, wHourly: any, currentHourIso: string): 
     const period = hours >= 12 ? "pm" : "am";
     const displayHour = hours % 12 === 0 ? 12 : hours % 12;
     const hourLabel = `${displayHour}${period}`;
+    const wCode =
+      wHourly.weather_code?.[i] !== undefined && wHourly.weather_code?.[i] !== null
+        ? Number(wHourly.weather_code[i])
+        : undefined;
 
     points.push({
       timeIso: timeStr,
@@ -442,22 +537,104 @@ function parseHourlySeries(mHourly: any, wHourly: any, currentHourIso: string): 
       swellDirectionDeg: Number(mHourly.swell_wave_direction?.[i] ?? 105),
       windSpeedKmh: Number(wHourly.wind_speed_10m?.[i] ?? 20),
       windDirectionDeg: Number(wHourly.wind_direction_10m?.[i] ?? 95),
+      temperatureC:
+        wHourly.temperature_2m?.[i] !== undefined && wHourly.temperature_2m?.[i] !== null
+          ? Number(wHourly.temperature_2m[i])
+          : undefined,
+      rainChancePct:
+        wHourly.precipitation_probability?.[i] !== undefined &&
+        wHourly.precipitation_probability?.[i] !== null
+          ? Number(wHourly.precipitation_probability[i])
+          : undefined,
+      weatherCode: wCode,
+      weatherLabel: describeWmoWeatherCode(wCode).shortLabel,
     });
   }
 
   return points.length > 0 ? points : getFallbackHourlyForecast();
 }
 
+function getFallbackDailyForecast(): DailyCoastForecastPoint[] {
+  const days: DailyCoastForecastPoint[] = [];
+  const base = Date.now();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(base + i * 86400000);
+    const dateIso = d.toISOString().slice(0, 10);
+    const dayLabel =
+      i === 0
+        ? "Today"
+        : i === 1
+        ? "Tmrw"
+        : d.toLocaleDateString("en-US", { weekday: "short", timeZone: "America/Barbados" });
+    days.push({
+      dateIso,
+      dayLabel,
+      weatherCode: 2,
+      weatherLabel: "Partly Cloudy",
+      tempMaxC: 30,
+      tempMinC: 25,
+      rainChanceMaxPct: 20,
+      rainMm: 0.4,
+      uvMax: 9,
+      windMaxKmh: 24,
+      waveHeightMaxM: 1.3,
+    });
+  }
+  return days;
+}
+
+function parseDailySeries(mDaily: any, wDaily: any): DailyCoastForecastPoint[] {
+  if (!wDaily?.time || !Array.isArray(wDaily.time)) return getFallbackDailyForecast();
+  const points: DailyCoastForecastPoint[] = [];
+  const count = Math.min(7, wDaily.time.length);
+  for (let i = 0; i < count; i++) {
+    const dateIso = String(wDaily.time[i]);
+    const parsed = new Date(`${dateIso}T12:00:00-04:00`);
+    const dayLabel =
+      i === 0
+        ? "Today"
+        : i === 1
+        ? "Tmrw"
+        : parsed.toLocaleDateString("en-US", {
+            weekday: "short",
+            timeZone: "America/Barbados",
+          });
+    const code = Number(wDaily.weather_code?.[i] ?? 2);
+    points.push({
+      dateIso,
+      dayLabel,
+      weatherCode: code,
+      weatherLabel: describeWmoWeatherCode(code).shortLabel,
+      tempMaxC: Number(wDaily.temperature_2m_max?.[i] ?? 30),
+      tempMinC: Number(wDaily.temperature_2m_min?.[i] ?? 25),
+      rainChanceMaxPct: Number(wDaily.precipitation_probability_max?.[i] ?? 20),
+      rainMm: Number(wDaily.precipitation_sum?.[i] ?? 0),
+      uvMax: Number(wDaily.uv_index_max?.[i] ?? 8),
+      windMaxKmh: Number(wDaily.wind_speed_10m_max?.[i] ?? 22),
+      waveHeightMaxM: Number(mDaily?.wave_height_max?.[i] ?? 1.25),
+    });
+  }
+  return points.length > 0 ? points : getFallbackDailyForecast();
+}
+
 async function fetchHourlyCoastForecasts(forceFresh = false): Promise<{
   defaultForecast: HourlyForecastPoint[];
   byCoast: Record<CoastSector, HourlyForecastPoint[]>;
+  dailyByCoast: Record<CoastSector, DailyCoastForecastPoint[]>;
 }> {
   const fallback = getFallbackHourlyForecast();
+  const fallbackDaily = getFallbackDailyForecast();
   const fallbackByCoast: Record<CoastSector, HourlyForecastPoint[]> = {
     South: fallback,
     West: fallback,
     "East/Southeast": fallback,
     North: fallback,
+  };
+  const fallbackDailyByCoast: Record<CoastSector, DailyCoastForecastPoint[]> = {
+    South: fallbackDaily,
+    West: fallbackDaily,
+    "East/Southeast": fallbackDaily,
+    North: fallbackDaily,
   };
 
   try {
@@ -469,17 +646,21 @@ async function fetchHourlyCoastForecasts(forceFresh = false): Promise<{
 
     const [mRes, wRes] = await Promise.all([
       fetch(
-        `https://marine-api.open-meteo.com/v1/marine?latitude=${lats}&longitude=${lons}&hourly=wave_height,swell_wave_height,swell_wave_direction,swell_wave_period&cell_selection=sea&forecast_days=2&timezone=America%2FBarbados`,
+        `https://marine-api.open-meteo.com/v1/marine?latitude=${lats}&longitude=${lons}&hourly=wave_height,swell_wave_height,swell_wave_direction,swell_wave_period&daily=wave_height_max&cell_selection=sea&forecast_days=7&timezone=America%2FBarbados`,
         fetchOpts
       ),
       fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&hourly=wind_speed_10m,wind_direction_10m&forecast_days=2&timezone=America%2FBarbados`,
+        `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&hourly=wind_speed_10m,wind_direction_10m,temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,wind_speed_10m_max&forecast_days=7&timezone=America%2FBarbados`,
         fetchOpts
       ),
     ]);
 
     if (!mRes.ok || !wRes.ok) {
-      return { defaultForecast: fallback, byCoast: fallbackByCoast };
+      return {
+        defaultForecast: fallback,
+        byCoast: fallbackByCoast,
+        dailyByCoast: fallbackDailyByCoast,
+      };
     }
 
     const mJson = await mRes.json();
@@ -498,18 +679,27 @@ async function fetchHourlyCoastForecasts(forceFresh = false): Promise<{
     const currentHourIso = bbNowStr.replace(/,\s*/, "T").slice(0, 13);
 
     const byCoast = { ...fallbackByCoast };
+    const dailyByCoast = { ...fallbackDailyByCoast };
     COAST_HOURLY_COORDS.forEach((coord, idx) => {
       const mHourly = mList[idx]?.hourly || mList[0]?.hourly;
       const wHourly = wList[idx]?.hourly || wList[0]?.hourly;
+      const mDaily = mList[idx]?.daily || mList[0]?.daily;
+      const wDaily = wList[idx]?.daily || wList[0]?.daily;
       byCoast[coord.coast] = parseHourlySeries(mHourly, wHourly, currentHourIso);
+      dailyByCoast[coord.coast] = parseDailySeries(mDaily, wDaily);
     });
 
     return {
       defaultForecast: byCoast.South,
       byCoast,
+      dailyByCoast,
     };
   } catch {
-    return { defaultForecast: fallback, byCoast: fallbackByCoast };
+    return {
+      defaultForecast: fallback,
+      byCoast: fallbackByCoast,
+      dailyByCoast: fallbackDailyByCoast,
+    };
   }
 }
 
@@ -529,6 +719,7 @@ export async function getIslandConditionsPayload(options?: {
   const cameraAgeMinutes = cameraCheck.ages;
   const hourlyForecast = hourlyData.defaultForecast;
   const hourlyForecastByCoast = hourlyData.byCoast;
+  const dailyForecastByCoast = hourlyData.dailyByCoast;
 
   // Apply stale-camera filtering immediately so getCamerasForBeach() hides dead feeds everywhere
   setStaleCameraIds(staleCameraIds);
@@ -573,6 +764,7 @@ export async function getIslandConditionsPayload(options?: {
     cameraAgeMinutes,
     hourlyForecast,
     hourlyForecastByCoast,
+    dailyForecastByCoast,
     islandSummary: {
       totalBeaches: bundled.length,
       greenCount: bundled.filter((b) => b.statusColor === "green").length,

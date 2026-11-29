@@ -15,9 +15,40 @@ export interface RawMarineTelemetry {
   windGustsKmh?: number;
   waterTempC?: number;
   airTempC?: number;
+  feelsLikeC?: number;
+  humidityPct?: number;
+  cloudCoverPct?: number;
+  precipitationMm?: number;
+  weatherCode?: number;
+  weatherLabel?: string;
   uvIndex?: number;
   oceanCurrentKmh?: number;
   timestampIso: string;
+}
+
+export function describeWmoWeatherCode(code?: number | null): {
+  label: string;
+  shortLabel: string;
+  tone: "good" | "ok" | "bad";
+} {
+  if (code === 0) return { label: "Clear Sunny Sky", shortLabel: "Sunny", tone: "good" };
+  if (code === 1) return { label: "Mostly Clear", shortLabel: "Mostly Clear", tone: "good" };
+  if (code === 2) return { label: "Partly Cloudy", shortLabel: "Partly Cloudy", tone: "good" };
+  if (code === 3) return { label: "Overcast Cloud Cover", shortLabel: "Overcast", tone: "ok" };
+  if (code === 45 || code === 48) return { label: "Hazy / Coastal Mist", shortLabel: "Hazy", tone: "ok" };
+  if (code !== null && code !== undefined && [51, 53, 55, 56, 57].includes(code)) {
+    return { label: "Light Passing Drizzle", shortLabel: "Drizzle", tone: "ok" };
+  }
+  if (code !== null && code !== undefined && [61, 63, 80, 81].includes(code)) {
+    return { label: "Passing Tropical Showers", shortLabel: "Showers", tone: "ok" };
+  }
+  if (code !== null && code !== undefined && [65, 66, 67, 82].includes(code)) {
+    return { label: "Heavy Rain Showers", shortLabel: "Heavy Rain", tone: "bad" };
+  }
+  if (code !== null && code !== undefined && [95, 96, 99].includes(code)) {
+    return { label: "Thunderstorm Advisory", shortLabel: "T-Storm", tone: "bad" };
+  }
+  return { label: "Warm Trade-Wind Breeze", shortLabel: "Fair", tone: "good" };
 }
 
 export interface AIVisionGrade {

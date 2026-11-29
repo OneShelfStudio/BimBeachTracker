@@ -9,6 +9,7 @@ import { buildPartnerOutUrl } from "@/lib/sponsors";
 
 const NAV_LINKS = [
   { href: "/", label: "Live Map" },
+  { href: "/weather", label: "Weather" },
   { href: "/cameras", label: "Live Cams" },
   { href: "/beaches", label: "All 46 Beaches" },
   { href: "/partners", label: "Partners" },

@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Clock,
+  Droplets,
   ExternalLink,
   MessageCircle,
   Navigation,
+  Sun,
   Wind,
 } from "lucide-react";
 import { BARBADOS_BEACHES, getBeachBySlug } from "@/lib/beaches";
@@ -80,6 +82,7 @@ export default async function BeachStationDetailPage({
     payload.beaches.find((b) => b.beach.slug === slug) || payload.beaches[0];
   const coastHourly =
     payload.hourlyForecastByCoast?.[beach.coast] || payload.hourlyForecast;
+  const coastDaily = payload.dailyForecastByCoast?.[beach.coast];
   const cameras = getCamerasForBeach(slug);
   const nearestCam = cameras.length === 0 ? getNearestCameraNeighbor(slug) : null;
   const camCacheBust = payload.generatedAtIso
@@ -263,6 +266,59 @@ export default async function BeachStationDetailPage({
             </div>
           </div>
 
+          {/* Live Beach Weather Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-sm border border-white/10 bg-[#040e1b] p-4 text-xs">
+            <div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                Live Sky
+              </span>
+              <span className="mt-0.5 inline-flex items-center gap-1.5 text-sm font-bold text-amber-200">
+                <Sun className="h-3.5 w-3.5 text-amber-300" />
+                {telemetry.marine.weatherLabel || "Tropical Breeze"}
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                Air &amp; Feels Like
+              </span>
+              <span className="mt-0.5 block text-sm font-bold text-white">
+                {telemetry.marine.airTempC !== undefined
+                  ? `${telemetry.marine.airTempC.toFixed(1)}°C (${Math.round(
+                      (telemetry.marine.airTempC * 9) / 5 + 32
+                    )}°F)`
+                  : "Warm"}
+                {telemetry.marine.feelsLikeC !== undefined
+                  ? ` · Feels ${telemetry.marine.feelsLikeC.toFixed(0)}°C`
+                  : ""}
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                Humidity &amp; Rain
+              </span>
+              <span className="mt-0.5 block text-sm font-bold text-white">
+                {telemetry.marine.humidityPct !== undefined
+                  ? `${Math.round(telemetry.marine.humidityPct)}% RH`
+                  : "Tropical"}
+                {telemetry.marine.precipitationMm !== undefined &&
+                telemetry.marine.precipitationMm > 0
+                  ? ` · ${telemetry.marine.precipitationMm.toFixed(1)}mm`
+                  : " · Dry"}
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                Water Temp &amp; UV
+              </span>
+              <span className="mt-0.5 block text-sm font-bold text-white">
+                {(telemetry.marine.waterTempC ?? 28.4).toFixed(1)}°C
+                {telemetry.marine.uvIndex !== undefined
+                  ? ` · UV ${telemetry.marine.uvIndex.toFixed(1)}`
+                  : ""}
+              </span>
+            </div>
+          </div>
+
           {/* Wind Surface & Wave Groom Engine (Offshore vs Onshore) */}
           <div className="rounded-sm border border-white/10 bg-[#040e1b] p-4 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -296,7 +352,7 @@ export default async function BeachStationDetailPage({
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-amber-300" />
                   <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-                    24-Hour Wave Forecast &amp; Tides
+                    24-Hour Wave &amp; Weather Forecast
                   </h3>
                 </div>
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -316,12 +372,20 @@ export default async function BeachStationDetailPage({
                   return (
                     <div
                       key={idx}
-                      className={`shrink-0 w-16 text-center rounded-sm border p-2 space-y-1.5 ${tone}`}
+                      className={`shrink-0 w-20 text-center rounded-sm border p-2 space-y-1 ${tone}`}
                     >
                       <div className="text-[11px] font-bold text-slate-300">
                         {pt.hourLabel}
                       </div>
                       <div className="text-xs font-bold">{predM.toFixed(2)}m</div>
+                      <div className="text-[10px] text-slate-200 font-medium">
+                        {pt.temperatureC !== undefined
+                          ? `${Math.round(pt.temperatureC)}°C`
+                          : `${Math.round(pt.windSpeedKmh)} km/h`}
+                        {pt.rainChancePct !== undefined && pt.rainChancePct > 0
+                          ? ` · ${Math.round(pt.rainChancePct)}%`
+                          : ""}
+                      </div>
                       <div className="text-[9px] uppercase tracking-wider text-slate-400 font-medium">
                         {Math.round(pt.windSpeedKmh)} km/h
                       </div>
@@ -332,6 +396,54 @@ export default async function BeachStationDetailPage({
               <p className="text-[11px] text-slate-400 font-light">
                 Predicted inshore wave height adjusted for reef protection and trade wind angle.
               </p>
+            </div>
+          )}
+
+          {/* 7-DAY FUTURE WEATHER & WAVE OUTLOOK */}
+          {coastDaily && coastDaily.length > 0 && (
+            <div className="rounded-sm border border-white/10 bg-[#040e1b] p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sun className="h-4 w-4 text-amber-300" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+                    7-Day {beach.coast} Coast Weather &amp; Wave Outlook
+                  </h3>
+                </div>
+                <Link
+                  href="/weather"
+                  className="text-[10px] font-semibold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
+                >
+                  All Barbados Coasts ↗
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                {coastDaily.map((day) => (
+                  <div
+                    key={day.dateIso}
+                    className="rounded-sm border border-white/10 bg-white/[0.03] p-2.5 text-center space-y-1"
+                  >
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                      {day.dayLabel}
+                    </div>
+                    <div className="text-[11px] font-semibold text-white truncate" title={day.weatherLabel}>
+                      {day.weatherLabel}
+                    </div>
+                    <div className="text-xs font-bold text-amber-300">
+                      {Math.round(day.tempMaxC)}° / {Math.round(day.tempMinC)}°C
+                    </div>
+                    <div className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
+                      <Droplets className="h-3 w-3 text-cyan-300" />
+                      <span>{Math.round(day.rainChanceMaxPct)}%</span>
+                      {day.waveHeightMaxM !== undefined && (
+                        <span>· {day.waveHeightMaxM.toFixed(1)}m</span>
+                      )}
+                    </div>
+                    <div className="text-[9px] text-slate-400">
+                      Wind {Math.round(day.windMaxKmh)} km/h
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
