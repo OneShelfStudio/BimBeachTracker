@@ -5,6 +5,11 @@ import {
   getContextualAffiliatesForBeach,
   hasConfiguredAffiliates,
 } from "../affiliates";
+import {
+  buildPartnerOutUrl,
+  ISLAND_PARTNERS,
+  resolvePartnerDestination,
+} from "../sponsors";
 
 describe("affiliates config & URL builder", () => {
   const originalEnv = { ...process.env };
@@ -49,5 +54,20 @@ describe("affiliates config & URL builder", () => {
     expect(bathshebaRecs[0].id).toBe("surf-lessons");
     expect(bathshebaRecs[1].url).toContain("partner_id=GYG999");
     expect(bathshebaRecs[1].url).toContain("cmp=beach%3Dbathsheba");
+  });
+
+  it("builds tracked partner /api/out URLs and appends UTM attribution for all island partners", () => {
+    for (const p of ISLAND_PARTNERS) {
+      const outUrl = buildPartnerOutUrl(p.id, "home_featured_partners");
+      expect(outUrl).toBe(
+        `/api/out?partner=${encodeURIComponent(p.id)}&src=home_featured_partners`
+      );
+      const dest = resolvePartnerDestination(p.id, "home_featured_partners");
+      expect(dest).not.toBeNull();
+      expect(dest).toContain("utm_source=bimbeachtracker");
+      expect(dest).toContain("utm_medium=partner_spotlight");
+      expect(dest).toContain("utm_campaign=home_featured_partners");
+    }
+    expect(resolvePartnerDestination("nonexistent-partner", "site")).toBeNull();
   });
 });

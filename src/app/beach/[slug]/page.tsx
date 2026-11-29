@@ -12,7 +12,11 @@ import {
 import { BARBADOS_BEACHES, getBeachBySlug } from "@/lib/beaches";
 import { getCamerasForBeach, getNearestCameraNeighbor } from "@/lib/cameras";
 import { getIslandConditionsPayload } from "@/lib/openMeteo";
-import { getPartnerForBeach, ISLAND_PARTNERS } from "@/lib/sponsors";
+import {
+  buildPartnerOutUrl,
+  getPartnerForBeach,
+  ISLAND_PARTNERS,
+} from "@/lib/sponsors";
 import { analyzeWindSurfaceEffect, predictInshoreWave } from "@/lib/scoring";
 import AdUnit from "@/components/AdUnit";
 import BeachAffiliateStrip from "@/components/BeachAffiliateStrip";
@@ -588,7 +592,7 @@ export default async function BeachStationDetailPage({
                   </p>
                 </div>
                 <a
-                  href={ip.websiteUrl}
+                  href={buildPartnerOutUrl(ip.id, `beach_${beach.slug}`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
@@ -616,7 +620,7 @@ export default async function BeachStationDetailPage({
             </p>
           </div>
           <a
-            href="https://www.keepbarbadosclean.com"
+            href={buildPartnerOutUrl("keep-barbados-clean", `beach_${beach.slug}_banner`)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-400/20 transition"

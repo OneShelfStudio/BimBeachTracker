@@ -5,7 +5,10 @@ import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import DonateSupportCard from "@/components/DonateSupportCard";
-import { ISLAND_PARTNERS } from "@/lib/sponsors";
+import {
+  buildPartnerOutUrl,
+  ISLAND_PARTNERS,
+} from "@/lib/sponsors";
 
 export const metadata: Metadata = {
   title: "Featured Barbados Partners & Sponsors | BimBeachTracker",
@@ -84,7 +87,7 @@ export default function PartnersPage() {
               </div>
 
               <a
-                href={partner.websiteUrl}
+                href={buildPartnerOutUrl(partner.id, "partners_page")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-5 py-3 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
@@ -132,7 +135,7 @@ export default function PartnersPage() {
             </p>
           </div>
           <a
-            href="https://www.keepbarbadosclean.com"
+            href={buildPartnerOutUrl("keep-barbados-clean", "partners_page_banner")}
             target="_blank"
             rel="noopener noreferrer"
             className="shrink-0 inline-flex items-center justify-center gap-2 rounded-sm border border-emerald-400/50 bg-emerald-400/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-400/20 transition"

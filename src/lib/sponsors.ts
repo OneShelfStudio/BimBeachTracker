@@ -134,3 +134,41 @@ export function getPartnerForBeach(
 export function getFeaturedPartnersList(): BeachPartnerConfig[] {
   return Object.values(BEACH_PARTNERS);
 }
+
+/**
+ * Returns the first-party outbound redirect URL for any featured partner so every
+ * click is counted in `/api/partner-clicks` and UTM-tagged for the partner.
+ */
+export function buildPartnerOutUrl(partnerId: string, source: string): string {
+  return `/api/out?partner=${encodeURIComponent(partnerId)}&src=${encodeURIComponent(source)}`;
+}
+
+/**
+ * Resolves a partner ID (from ISLAND_PARTNERS or BEACH_PARTNERS) to its destination URL
+ * with UTM attribution parameters attached.
+ */
+export function resolvePartnerDestination(
+  partnerId: string,
+  source: string
+): string | null {
+  const islandMatch = ISLAND_PARTNERS.find((p) => p.id === partnerId);
+  const beachMatch = BEACH_PARTNERS[partnerId];
+  const baseUrl = islandMatch?.websiteUrl || beachMatch?.ctaUrl;
+  if (!baseUrl) return null;
+
+  try {
+    const parsed = new URL(baseUrl);
+    if (!parsed.searchParams.has("utm_source")) {
+      parsed.searchParams.set("utm_source", "bimbeachtracker");
+    }
+    if (!parsed.searchParams.has("utm_medium")) {
+      parsed.searchParams.set("utm_medium", "partner_spotlight");
+    }
+    if (!parsed.searchParams.has("utm_campaign")) {
+      parsed.searchParams.set("utm_campaign", source || "site");
+    }
+    return parsed.toString();
+  } catch {
+    return baseUrl;
+  }
+}

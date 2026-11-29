@@ -45,10 +45,25 @@ export function getServiceSupabase(): SupabaseClient | null {
  * In-memory runtime store for recent grades, pushed snapshots, and check-ins
  * when running without external Supabase credentials or as hot edge cache.
  */
+export interface PartnerClickEvent {
+  partnerId: string;
+  source: string;
+  targetUrl: string;
+  timestampIso: string;
+}
+
+export interface PartnerClickSummary {
+  totalClicks: number;
+  totalByPartner: Record<string, number>;
+  byPartnerAndSource: Record<string, Record<string, number>>;
+  recentClicks: PartnerClickEvent[];
+}
+
 const globalStore = globalThis as unknown as {
   __bimAiGrades?: Record<string, AIVisionGrade>;
   __bimSnapshots?: Record<string, { base64Jpeg: string; mimeType: string; capturedAtIso: string }>;
   __bimCheckIns?: VerifiedCheckInRecord[];
+  __bimPartnerClicks?: PartnerClickSummary;
 };
 
 if (!globalStore.__bimAiGrades) {
@@ -61,6 +76,15 @@ if (!globalStore.__bimSnapshots) {
 
 if (!globalStore.__bimCheckIns) {
   globalStore.__bimCheckIns = [];
+}
+
+if (!globalStore.__bimPartnerClicks) {
+  globalStore.__bimPartnerClicks = {
+    totalClicks: 0,
+    totalByPartner: {},
+    byPartnerAndSource: {},
+    recentClicks: [],
+  };
 }
 
 export function getStoredAiGrades(): Record<string, AIVisionGrade> {
@@ -95,4 +119,44 @@ export function getStoredCheckIns(beachSlug?: string): VerifiedCheckInRecord[] {
 
 export function prependStoredCheckIn(record: VerifiedCheckInRecord): void {
   globalStore.__bimCheckIns = [record, ...globalStore.__bimCheckIns!].slice(0, 60);
+}
+
+export function recordPartnerClick(
+  partnerId: string,
+  source: string,
+  targetUrl: string
+): void {
+  const store = globalStore.__bimPartnerClicks!;
+  const timestampIso = new Date().toISOString();
+
+  store.totalClicks += 1;
+  store.totalByPartner[partnerId] = (store.totalByPartner[partnerId] || 0) + 1;
+  if (!store.byPartnerAndSource[partnerId]) {
+    store.byPartnerAndSource[partnerId] = {};
+  }
+  store.byPartnerAndSource[partnerId][source] =
+    (store.byPartnerAndSource[partnerId][source] || 0) + 1;
+
+  store.recentClicks = [
+    { partnerId, source, targetUrl, timestampIso },
+    ...store.recentClicks,
+  ].slice(0, 200);
+
+  const client = getServiceSupabase();
+  if (client) {
+    void Promise.resolve(
+      client
+        .from("partner_clicks")
+        .insert({
+          partner_id: partnerId,
+          source,
+          target_url: targetUrl,
+          created_at: timestampIso,
+        })
+    ).catch(() => {});
+  }
+}
+
+export function getPartnerClicksSummary(): PartnerClickSummary {
+  return globalStore.__bimPartnerClicks!;
 }

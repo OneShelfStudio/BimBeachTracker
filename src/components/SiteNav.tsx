@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { track } from "@vercel/analytics";
+import { buildPartnerOutUrl } from "@/lib/sponsors";
 
 const NAV_LINKS = [
   { href: "/", label: "Live Map" },
@@ -62,9 +64,15 @@ export default function SiteNav() {
             );
           })}
           <a
-            href="https://www.keepbarbadosclean.com"
+            href={buildPartnerOutUrl("keep-barbados-clean", "nav_desktop")}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              track("partner_click", {
+                partner: "keep-barbados-clean",
+                source: "nav_desktop",
+              })
+            }
             className="ml-2 px-3 py-2 rounded-sm border border-emerald-400/35 bg-emerald-400/10 text-[11px] font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-400/20 transition"
           >
             KeepBarbadosClean.com
@@ -118,10 +126,16 @@ export default function SiteNav() {
             );
           })}
           <a
-            href="https://www.keepbarbadosclean.com"
+            href={buildPartnerOutUrl("keep-barbados-clean", "nav_mobile")}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => setMobileOpen(false)}
+            onClick={() => {
+              track("partner_click", {
+                partner: "keep-barbados-clean",
+                source: "nav_mobile",
+              });
+              setMobileOpen(false);
+            }}
             className="block w-full px-4 py-3 rounded-sm border border-emerald-400/40 bg-emerald-400/10 text-sm font-bold uppercase tracking-wider text-emerald-300"
           >
             Official Sponsor: KeepBarbadosClean.com ↗

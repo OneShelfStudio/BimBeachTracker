@@ -5,7 +5,10 @@ import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import DonateSupportCard from "@/components/DonateSupportCard";
-import { ISLAND_PARTNERS } from "@/lib/sponsors";
+import {
+  buildPartnerOutUrl,
+  ISLAND_PARTNERS,
+} from "@/lib/sponsors";
 
 export const metadata: Metadata = {
   title: "Sponsor a Beach Page & Advertising Rates | BimBeachTracker",
@@ -266,7 +269,7 @@ export default function SponsorPage() {
                   </p>
                 </div>
                 <a
-                  href={partner.websiteUrl}
+                  href={buildPartnerOutUrl(partner.id, "sponsor_page")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"

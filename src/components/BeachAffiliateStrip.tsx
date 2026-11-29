@@ -1,4 +1,7 @@
+"use client";
+
 import { ExternalLink, Compass } from "lucide-react";
+import { track } from "@vercel/analytics";
 import type { BeachDefinition } from "@/lib/beaches";
 import { getContextualAffiliatesForBeach } from "@/lib/affiliates";
 
@@ -34,6 +37,13 @@ export default function BeachAffiliateStrip({
               href={rec.url}
               target="_blank"
               rel="sponsored noopener noreferrer"
+              onClick={() =>
+                track("affiliate_click", {
+                  network: rec.network,
+                  id: rec.id,
+                  beach: beach.slug,
+                })
+              }
               className="group flex items-center justify-between gap-2 rounded-sm border border-white/10 bg-white/[0.02] px-3 py-2 text-xs text-slate-200 hover:border-cyan-400/40 hover:text-white transition"
             >
               <span className="truncate font-medium group-hover:text-cyan-200">
@@ -76,6 +86,13 @@ export default function BeachAffiliateStrip({
             href={rec.url}
             target="_blank"
             rel="sponsored noopener noreferrer"
+            onClick={() =>
+              track("affiliate_click", {
+                network: rec.network,
+                id: rec.id,
+                beach: beach.slug,
+              })
+            }
             className="group flex flex-col justify-between rounded-sm border border-white/10 bg-[#040c16] p-4 space-y-3 hover:border-cyan-400/45 transition"
           >
             <div className="space-y-1.5">

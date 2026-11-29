@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { track } from "@vercel/analytics";
 import {
   ExternalLink,
   Navigation,
@@ -13,6 +14,7 @@ import { IslandTelemetryPayload } from "@/lib/openMeteo";
 import { formatCameraAge, plainStatusLabel, rankBestRightNow, statusToneClass } from "@/lib/scoring";
 import { getCamerasForBeach, getPrimaryCameraForBeach, setStaleCameraIds } from "@/lib/cameras";
 import {
+  buildPartnerOutUrl,
   getFeaturedPartnersList,
   getPartnerForBeach,
   ISLAND_PARTNERS,
@@ -651,9 +653,15 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                 </div>
 
                 <a
-                  href={partner.websiteUrl}
+                  href={buildPartnerOutUrl(partner.id, "home_featured_partners")}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    track("partner_click", {
+                      partner: partner.id,
+                      source: "home_featured_partners",
+                    })
+                  }
                   className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
                 >
                   <span>{partner.ctaLabel}</span>
