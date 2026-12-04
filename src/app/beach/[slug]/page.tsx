@@ -16,6 +16,7 @@ import { getCamerasForBeach, getNearestCameraNeighbor } from "@/lib/cameras";
 import { getIslandConditionsPayload } from "@/lib/openMeteo";
 import {
   buildPartnerOutUrl,
+  getGeoContextForPartner,
   getPartnerForBeach,
   ISLAND_PARTNERS,
 } from "@/lib/sponsors";
@@ -57,11 +58,20 @@ export function generateMetadata({
       url,
       siteName: "BimBeachTracker",
       type: "website",
+      images: [
+        {
+          url: `/api/og?type=beach&slug=${beach.slug}`,
+          width: 1200,
+          height: 630,
+          alt: `${beach.name} Live Conditions | BIM Beach Tracker`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [`/api/og?type=beach&slug=${beach.slug}`],
     },
   };
 }
@@ -425,6 +435,11 @@ export default async function BeachStationDetailPage({
                     <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
                       {day.dayLabel}
                     </div>
+                    {day.dateLabel && (
+                      <div className="text-[10px] font-medium text-cyan-200/90">
+                        {day.dateLabel}
+                      </div>
+                    )}
                     <div className="text-[11px] font-semibold text-white truncate" title={day.weatherLabel}>
                       {day.weatherLabel}
                     </div>
@@ -672,15 +687,27 @@ export default async function BeachStationDetailPage({
             </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {ISLAND_PARTNERS.map((ip) => (
+            {ISLAND_PARTNERS.map((ip) => {
+              const geoCtx = getGeoContextForPartner(ip, {
+                beachName: beach.name,
+                coast: beach.coast,
+              });
+              return (
               <div
                 key={ip.id}
                 className="rounded-sm border border-white/10 bg-[#040c16] p-4 flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-2">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300 block">
-                    {ip.badge}
-                  </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                      {ip.badge}
+                    </span>
+                    {geoCtx && (
+                      <span className="rounded-sm border border-emerald-400/35 bg-emerald-950/40 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        {geoCtx.label}
+                      </span>
+                    )}
+                  </div>
                   <div
                     className={`h-24 w-full rounded-sm px-5 py-3 flex items-center justify-center ${
                       ip.logoTone === "light"
@@ -713,7 +740,8 @@ export default async function BeachStationDetailPage({
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

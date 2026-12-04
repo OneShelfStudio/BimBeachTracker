@@ -5,20 +5,25 @@ import Link from "next/link";
 import { track } from "@vercel/analytics";
 import {
   ExternalLink,
+  LocateFixed,
   Navigation,
   RefreshCw,
   Search,
   Video,
+  X,
 } from "lucide-react";
 import { IslandTelemetryPayload } from "@/lib/openMeteo";
+import { estimateUserDistanceAndDrive, haversineDistanceKm } from "@/lib/pivot";
 import { formatCameraAge, plainStatusLabel, rankBestRightNow, statusToneClass } from "@/lib/scoring";
 import { getCamerasForBeach, getPrimaryCameraForBeach, setStaleCameraIds } from "@/lib/cameras";
 import {
   buildPartnerOutUrl,
   getFeaturedPartnersList,
+  getGeoContextForPartner,
   getPartnerForBeach,
   ISLAND_PARTNERS,
 } from "@/lib/sponsors";
+import { useUserLocation } from "@/lib/useUserLocation";
 import OceanBackground from "./OceanBackground";
 import SiteNav from "./SiteNav";
 import IslandMap from "./IslandMap";
@@ -48,12 +53,27 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
   const [sponsorModalSlug, setSponsorModalSlug] = useState<string | null>(null);
   const [showSafetyModal, setShowSafetyModal] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isOfflineCached, setIsOfflineCached] = useState(false);
+  const [closestConfirmBanner, setClosestConfirmBanner] = useState<string | null>(null);
+  const hasAutoFocusedRef = useRef(false);
+
+  const {
+    status: locationStatus,
+    coords: userCoords,
+    isLocal: isLocalUser,
+    isRemote: isRemoteUser,
+    showSoftPrompt,
+    requestLocation,
+    dismissPrompt,
+    applyResolvedCoords,
+  } = useUserLocation();
 
   // Progressive section switcher below the map so users aren't hit with a wall of content
   const [activeBottomTab, setActiveBottomTab] = useState<"cameras" | "beaches" | "spots">("cameras");
 
   const mapSectionRef = useRef<HTMLDivElement | null>(null);
   const panelSectionRef = useRef<HTMLDivElement | null>(null);
+  const CACHE_KEY = "bim_conditions_cache_v1";
 
   const handleSelectBeachAndScroll = (
     slug: string,
@@ -83,9 +103,21 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
       if (res.ok) {
         const json: IslandTelemetryPayload = await res.json();
         setData(json);
+        setIsOfflineCached(false);
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(json));
+        } catch {
+          // Ignore storage quota errors
+        }
       }
     } catch {
-      // Keep existing snapshot on transient offline error
+      try {
+        if (localStorage.getItem(CACHE_KEY)) {
+          setIsOfflineCached(true);
+        }
+      } catch {
+        // Ignore storage errors
+      }
     } finally {
       setIsRefreshing(false);
     }
@@ -97,6 +129,23 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
       const beachParam = params.get("beach");
       if (beachParam && data.beaches.some((b) => b.beach.slug === beachParam)) {
         setSelectedSlug(beachParam);
+        hasAutoFocusedRef.current = true;
+      } else {
+        try {
+          const cachedRaw = localStorage.getItem(CACHE_KEY);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw) as IslandTelemetryPayload;
+            if (
+              Array.isArray(cached?.beaches) &&
+              cached.beaches.length > 0 &&
+              Date.parse(cached.generatedAtIso) > Date.parse(initialData.generatedAtIso)
+            ) {
+              setData(cached);
+            }
+          }
+        } catch {
+          // Ignore malformed localStorage cache
+        }
       }
     }
     handleRefreshTelemetry(false);
@@ -105,6 +154,39 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
     }, 5 * 60 * 1000);
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (!isLocalUser || !userCoords || hasAutoFocusedRef.current) return;
+    const greenPool = data.beaches.filter((b) => b.statusColor === "green");
+    const pool = greenPool.length > 0 ? greenPool : data.beaches;
+    let closest = pool[0];
+    let minKm = Infinity;
+    for (const candidate of pool) {
+      const d = haversineDistanceKm(
+        userCoords.lat,
+        userCoords.lon,
+        candidate.beach.lat,
+        candidate.beach.lon
+      );
+      if (d < minKm) {
+        minKm = d;
+        closest = candidate;
+      }
+    }
+    if (closest) {
+      hasAutoFocusedRef.current = true;
+      setSelectedSlug(closest.beach.slug);
+      const est = estimateUserDistanceAndDrive(
+        userCoords.lat,
+        userCoords.lon,
+        closest.beach.lat,
+        closest.beach.lon
+      );
+      setClosestConfirmBanner(
+        `Closest calm beach to you: ${closest.beach.name} (${est.shortBadge})`
+      );
+    }
+  }, [isLocalUser, userCoords, data.beaches]);
 
   const filterCounts = useMemo<Record<QuickFilterKey, number>>(() => {
     const b = data.beaches;
@@ -252,6 +334,11 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
             <span className="text-cyan-300/90 hidden sm:inline tabular-nums">
               Updated {data.astDisplayTime}
             </span>
+            {isOfflineCached && (
+              <span className="rounded-sm border border-amber-300/40 bg-amber-950/50 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                Cached snapshot (weak signal)
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
@@ -279,6 +366,63 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
           </div>
         </div>
       </div>
+
+      {/* 2-STEP LOCATION PROMPT / PROXIMITY STATUS BANNER */}
+      {showSoftPrompt && (
+        <div className="relative z-20 border-b border-cyan-400/25 bg-[#06182b]/95">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 text-xs">
+            <div className="flex items-center gap-2 text-slate-200">
+              <LocateFixed className="h-4 w-4 text-cyan-300 shrink-0" />
+              <span>
+                On the island? Find the closest calm beach to you with live drive times.
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => requestLocation(false)}
+                className="rounded-sm bg-cyan-300 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-950 hover:bg-cyan-200 transition"
+              >
+                {locationStatus === "locating" ? "Locating..." : "Use My Location"}
+              </button>
+              <button
+                type="button"
+                onClick={dismissPrompt}
+                aria-label="Dismiss location prompt"
+                className="p-1 text-slate-400 hover:text-white transition"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isRemoteUser && (
+        <div className="relative z-20 border-b border-amber-300/20 bg-[#081626]/95">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6 text-xs text-amber-200/90">
+            <span>
+              Browsing from outside Barbados: showing top calm beaches across the island today.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {closestConfirmBanner && isLocalUser && (
+        <div className="relative z-20 border-b border-emerald-400/25 bg-emerald-950/40">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6 text-xs text-emerald-200">
+            <span className="font-medium">{closestConfirmBanner}</span>
+            <button
+              type="button"
+              onClick={() => setClosestConfirmBanner(null)}
+              aria-label="Dismiss closest beach banner"
+              className="p-0.5 text-emerald-300/70 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* MAIN CONTENT */}
       <main className="relative z-10 mx-auto max-w-7xl px-5 pt-8 pb-16 sm:px-6 space-y-12">
@@ -350,7 +494,17 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                 {searchOpen && searchQuery.trim().length > 0 && (
                   <div className="absolute left-0 right-0 top-full mt-1 max-h-72 overflow-y-auto rounded-sm border border-amber-300/40 bg-[#040e1a] shadow-2xl">
                     {searchMatches.length > 0 ? (
-                      searchMatches.map((m) => (
+                      searchMatches.map((m) => {
+                        const dist =
+                          isLocalUser && userCoords
+                            ? estimateUserDistanceAndDrive(
+                                userCoords.lat,
+                                userCoords.lon,
+                                m.beach.lat,
+                                m.beach.lon
+                              )
+                            : null;
+                        return (
                         <button
                           key={m.beach.slug}
                           type="button"
@@ -363,13 +517,15 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                             </span>
                             <span className="block text-[10px] text-slate-400">
                               {m.beach.parish} · {m.beach.coast} Coast
+                              {dist ? ` · ${dist.shortBadge}` : ""}
                             </span>
                           </div>
                           <span className="shrink-0 text-[10px] font-bold text-cyan-300">
                             {m.inshoreWaveM.toFixed(2)}m
                           </span>
                         </button>
-                      ))
+                        );
+                      })
                     ) : (
                       <div className="px-3 py-3 text-xs text-slate-400">
                         No beaches matched &quot;{searchQuery.trim()}&quot;
@@ -403,6 +559,15 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                 {bestRightNow.map((item, idx) => {
                   const plain = plainStatusLabel(item);
                   const isSel = item.beach.slug === selectedBundle.beach.slug;
+                  const dist =
+                    isLocalUser && userCoords
+                      ? estimateUserDistanceAndDrive(
+                          userCoords.lat,
+                          userCoords.lon,
+                          item.beach.lat,
+                          item.beach.lon
+                        )
+                      : null;
                   const weedText =
                     item.effectiveSargassumScore <= 15
                       ? "Clear of seaweed"
@@ -429,6 +594,7 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                           </span>
                           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-300">
                             {item.beach.coast} · {item.beach.parish}
+                            {dist ? ` · ${dist.shortBadge}` : ""}
                           </span>
                         </div>
 
@@ -527,6 +693,14 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                 filteredSlugs={filteredSlugs}
                 selectedSlug={selectedBundle.beach.slug}
                 bestSlugs={bestSlugs}
+                externalUserLocation={isLocalUser ? userCoords : null}
+                onUserLocationResolved={(resolved, remote) => {
+                  if (resolved && !remote) {
+                    applyResolvedCoords(resolved.lat, resolved.lon);
+                  } else if (resolved && remote) {
+                    applyResolvedCoords(resolved.lat, resolved.lon);
+                  }
+                }}
                 onSelectBeach={(slug) => handleSelectBeachAndScroll(slug, "none")}
                 onOpenLiveCam={(slug) => setCamModalSlug(slug)}
                 dominantSwellLabel={data.islandSummary.dominantSwellLabel}
@@ -570,6 +744,7 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                   data.hourlyForecast
                 }
                 dailyForecast={data.dailyForecastByCoast?.[selectedBundle.beach.coast]}
+                userCoords={isLocalUser ? userCoords : null}
                 onSelectBeachSlug={(slug) => handleSelectBeachAndScroll(slug, "none")}
                 onOpenLiveCam={(slug) => setCamModalSlug(slug)}
                 onOpenSponsorModal={(slug) => setSponsorModalSlug(slug)}
@@ -607,7 +782,21 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {ISLAND_PARTNERS.map((partner) => (
+            {[...ISLAND_PARTNERS]
+              .map((partner) => ({
+                partner,
+                geo: getGeoContextForPartner(partner, {
+                  userCoords: isLocalUser ? userCoords : null,
+                  beachName: selectedBundle.beach.name,
+                  coast: selectedBundle.beach.coast,
+                }),
+              }))
+              .sort((a, b) => {
+                const da = a.geo?.driveMinutes ?? 999;
+                const db = b.geo?.driveMinutes ?? 999;
+                return da - db;
+              })
+              .map(({ partner, geo }) => (
               <div
                 key={partner.id}
                 className="flex flex-col justify-between rounded-sm border border-white/15 bg-[#040c16] p-5 space-y-4 transition hover:border-amber-300/50"
@@ -617,6 +806,11 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                     <span className="font-bold text-amber-300">{partner.badge}</span>
                     <span className="text-slate-400 truncate ml-2">{partner.category}</span>
                   </div>
+                  {geo && (
+                    <span className="inline-block rounded-sm border border-emerald-400/35 bg-emerald-950/40 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      {geo.label}
+                    </span>
+                  )}
                   <div
                     className={`h-24 w-full rounded-sm px-4 py-3 flex items-center justify-center ${
                       partner.logoTone === "light"
@@ -871,6 +1065,15 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                 const primaryCam = getPrimaryCameraForBeach(item.beach.slug);
                 const allCams = getCamerasForBeach(item.beach.slug);
                 const partner = getPartnerForBeach(item.beach.slug, item.beach.name);
+                const dist =
+                  isLocalUser && userCoords
+                    ? estimateUserDistanceAndDrive(
+                        userCoords.lat,
+                        userCoords.lon,
+                        item.beach.lat,
+                        item.beach.lon
+                      )
+                    : null;
 
                 const cardImageSrc =
                   item.beach.hasLiveCam && primaryCam?.snapshotUrl
@@ -912,6 +1115,7 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                     <div className="relative z-10 flex items-start justify-between gap-2 p-4">
                       <span className="bg-slate-950/85 backdrop-blur-md border border-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-200">
                         {item.beach.parish} · {item.beach.coast} Coast
+                        {dist ? ` · ${dist.shortBadge}` : ""}
                       </span>
 
                       {item.beach.hasLiveCam && primaryCam && (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { CloudRain, Compass, Droplets, Sun, Waves, Wind } from "lucide-react";
 import { getIslandConditionsPayload } from "@/lib/openMeteo";
+import { ACTIVE_ISLAND } from "@/lib/islandConfig";
 import type { CoastSector } from "@/lib/beaches";
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
@@ -13,9 +14,32 @@ export const metadata: Metadata = {
   title: "Barbados Beach Weather & 7-Day Marine Forecast | BIM Beach Tracker",
   description:
     "Live Barbados coastal weather, air & water temperatures, humidity, rain probability, wind speed, and 7-day forecast across West, South, East/Southeast, and North coasts.",
+  openGraph: {
+    title: "Barbados Beach Weather & 7-Day Marine Forecast | BIM Beach Tracker",
+    description:
+      "Live coastal weather, sky conditions, air & water temperatures, and 7-day wave outlook across all 4 Barbados coasts.",
+    url: "https://www.bimbeachtracker.com/weather",
+    siteName: "BIM Beach Tracker",
+    type: "website",
+    images: [
+      {
+        url: "/api/og?type=weather",
+        width: 1200,
+        height: 630,
+        alt: "Barbados Beach Weather & 7-Day Marine Forecast | BIM Beach Tracker",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Barbados Beach Weather & 7-Day Marine Forecast | BIM Beach Tracker",
+    description:
+      "Live coastal weather and 7-day forecast across West, South, East/Southeast, and North Barbados.",
+    images: ["/api/og?type=weather"],
+  },
 };
 
-const COAST_ORDER: CoastSector[] = ["West", "South", "East/Southeast", "North"];
+const COAST_ORDER: CoastSector[] = ACTIVE_ISLAND.coastOrder;
 
 const COAST_DESCRIPTIONS: Record<CoastSector, string> = {
   West: "Calm Platinum Coast bays (Paynes Bay, Mullins, Folkestone) sheltered from Atlantic trade winds.",
@@ -47,6 +71,7 @@ export default async function WeatherPage() {
               Live Coastal Weather &amp; 7-Day Outlook
             </span>
             <span className="text-xs text-slate-400">
+              {payload.currentDateFullLabel ? `${payload.currentDateFullLabel} · ` : ""}
               Updated {payload.astDisplayTime} · Open-Meteo &amp; MET Norway
             </span>
           </div>
@@ -184,6 +209,11 @@ export default async function WeatherPage() {
                         <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
                           {day.dayLabel}
                         </div>
+                        {day.dateLabel && (
+                          <div className="text-[11px] font-semibold text-cyan-200/90">
+                            {day.dateLabel}
+                          </div>
+                        )}
                         <div
                           className="text-xs font-semibold text-white truncate"
                           title={day.weatherLabel}

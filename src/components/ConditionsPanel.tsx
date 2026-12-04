@@ -18,6 +18,7 @@ import {
   Wind,
 } from "lucide-react";
 import { getBeachBySlug } from "@/lib/beaches";
+import { estimateUserDistanceAndDrive } from "@/lib/pivot";
 import {
   BarbadosTideSchedule,
   BeachTelemetryBundle,
@@ -43,6 +44,7 @@ interface ConditionsPanelProps {
   tideSchedule: BarbadosTideSchedule;
   hourlyForecast?: HourlyForecastPoint[];
   dailyForecast?: DailyCoastForecastPoint[];
+  userCoords?: { lat: number; lon: number } | null;
   onSelectBeachSlug: (slug: string) => void;
   onOpenLiveCam: (slug: string) => void;
   onOpenSponsorModal: (slug: string) => void;
@@ -54,6 +56,7 @@ export default function ConditionsPanel({
   tideSchedule,
   hourlyForecast,
   dailyForecast,
+  userCoords,
   onSelectBeachSlug,
   onOpenLiveCam,
   onOpenSponsorModal,
@@ -61,6 +64,9 @@ export default function ConditionsPanel({
 }: ConditionsPanelProps) {
   const { beach, marine } = bundle;
   const fullBeach = getBeachBySlug(beach.slug) || beach;
+  const userDist = userCoords
+    ? estimateUserDistanceAndDrive(userCoords.lat, userCoords.lon, beach.lat, beach.lon)
+    : null;
   const allCameras = getCamerasForBeach(beach.slug);
   const [freshnessMap, setFreshnessMap] = useState<Record<string, CameraFreshnessInfo>>({});
   const [openSection, setOpenSection] = useState<
@@ -281,9 +287,16 @@ export default function ConditionsPanel({
         ) : null}
 
         <div className="absolute inset-x-0 bottom-0 p-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300">
-            {beach.parish} · {beach.coast} Coast
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300">
+              {beach.parish} · {beach.coast} Coast
+            </p>
+            {userDist && (
+              <span className="rounded-sm border border-cyan-300/40 bg-cyan-950/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-200">
+                {userDist.shortBadge} from you
+              </span>
+            )}
+          </div>
           <h2 className="mt-0.5 font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
             {beach.name}
           </h2>
@@ -506,6 +519,11 @@ export default function ConditionsPanel({
                       <div className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
                         {day.dayLabel}
                       </div>
+                      {day.dateLabel && (
+                        <div className="text-[10px] font-medium text-cyan-200/90">
+                          {day.dateLabel}
+                        </div>
+                      )}
                       <div className="text-[11px] font-semibold text-white truncate" title={day.weatherLabel}>
                         {day.weatherLabel}
                       </div>

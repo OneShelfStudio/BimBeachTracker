@@ -97,6 +97,14 @@ export default function SponsorPage() {
           <p className="text-base sm:text-lg text-slate-300 font-light max-w-3xl leading-relaxed">
             BimBeachTracker.com is 100% free for locals and visitors checking live cameras, wave heights, and sargassum across all 46 Barbados beaches. Instead of paywalls or cluttered popups, empty sponsor slots on beach pages are open for genuine local businesses to rent.
           </p>
+          <div>
+            <Link
+              href="/sponsor/pitch"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
+            >
+              <span>View Sponsor Media Kit &amp; Live Click Attribution →</span>
+            </Link>
+          </div>
         </section>
 
         {/* Payment Structure & Tiers */}

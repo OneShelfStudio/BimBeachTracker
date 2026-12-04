@@ -160,3 +160,50 @@ export function recordPartnerClick(
 export function getPartnerClicksSummary(): PartnerClickSummary {
   return globalStore.__bimPartnerClicks!;
 }
+
+export async function getMergedPartnerClicksSummary(): Promise<PartnerClickSummary> {
+  const mem = getPartnerClicksSummary();
+  const client = getServiceSupabase();
+  if (!client) return mem;
+
+  try {
+    const { data, error } = await client
+      .from("partner_clicks")
+      .select("partner_id, source, target_url, created_at")
+      .order("created_at", { ascending: false })
+      .limit(2000);
+
+    if (error || !Array.isArray(data) || data.length < mem.totalClicks) {
+      return mem;
+    }
+
+    const totalByPartner: Record<string, number> = {};
+    const byPartnerAndSource: Record<string, Record<string, number>> = {};
+    const recentClicks: PartnerClickEvent[] = [];
+
+    for (const row of data) {
+      const pid = String(row.partner_id || "");
+      const src = String(row.source || "site");
+      const targetUrl = String(row.target_url || "");
+      const timestampIso = String(row.created_at || new Date().toISOString());
+      if (!pid) continue;
+
+      totalByPartner[pid] = (totalByPartner[pid] || 0) + 1;
+      if (!byPartnerAndSource[pid]) byPartnerAndSource[pid] = {};
+      byPartnerAndSource[pid][src] = (byPartnerAndSource[pid][src] || 0) + 1;
+
+      if (recentClicks.length < 50) {
+        recentClicks.push({ partnerId: pid, source: src, targetUrl, timestampIso });
+      }
+    }
+
+    return {
+      totalClicks: data.length,
+      totalByPartner,
+      byPartnerAndSource,
+      recentClicks,
+    };
+  } catch {
+    return mem;
+  }
+}

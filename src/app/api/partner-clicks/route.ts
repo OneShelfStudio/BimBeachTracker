@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { ISLAND_PARTNERS } from "@/lib/sponsors";
-import { getPartnerClicksSummary } from "@/lib/supabase";
+import { getMergedPartnerClicksSummary } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const summary = getPartnerClicksSummary();
+  const summary = await getMergedPartnerClicksSummary();
   const partners = ISLAND_PARTNERS.map((p) => ({
     id: p.id,
     name: p.name,

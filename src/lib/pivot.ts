@@ -1,3 +1,4 @@
+import { ACTIVE_ISLAND } from "./islandConfig";
 import { ComputedBeachTelemetry } from "./scoring";
 
 export interface SafePivotRecommendation {
@@ -11,9 +12,14 @@ export interface SafePivotRecommendation {
   comparisonSummary: string;
 }
 
+export interface UserDistanceEstimate {
+  straightKm: number;
+  roadKm: number;
+  driveMinutes: number;
+  shortBadge: string;
+}
+
 const EARTH_RADIUS_KM = 6371;
-const BARBADOS_ROAD_WINDING_FACTOR = 1.35;
-const BARBADOS_AVG_DRIVE_KMH = 36;
 
 export function haversineDistanceKm(
   lat1: number,
@@ -27,7 +33,28 @@ export function haversineDistanceKm(
   const a =
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  const c = 2 * Math.asin(Math.sqrt(a));
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
+}
+
+export function estimateUserDistanceAndDrive(
+  userLat: number,
+  userLon: number,
+  targetLat: number,
+  targetLon: number
+): UserDistanceEstimate {
+  const straightKm = haversineDistanceKm(userLat, userLon, targetLat, targetLon);
+  const roadKm = straightKm * ACTIVE_ISLAND.roadWindingFactor;
+  const driveMinutes = Math.max(
+    2,
+    Math.round((roadKm / ACTIVE_ISLAND.avgDriveKmh) * 60)
+  );
+  return {
+    straightKm,
+    roadKm,
+    driveMinutes,
+    shortBadge: `${straightKm.toFixed(1)} km · ~${driveMinutes} min`,
+  };
 }
 
 /**
@@ -65,8 +92,8 @@ export function findBestPivotBeach(
       candidate.beach.lat,
       candidate.beach.lon
     );
-    const roadKm = straightKm * BARBADOS_ROAD_WINDING_FACTOR;
-    const driveMins = Math.max(4, Math.round((roadKm / BARBADOS_AVG_DRIVE_KMH) * 60));
+    const roadKm = straightKm * ACTIVE_ISLAND.roadWindingFactor;
+    const driveMins = Math.max(4, Math.round((roadKm / ACTIVE_ISLAND.avgDriveKmh) * 60));
 
     // Weighted rank: prioritize short drive time while rewarding higher swimScore & zero sargassum
     const compositePenalty =
@@ -86,10 +113,10 @@ export function findBestPivotBeach(
       bestCandidate.beach.lon
     ).toFixed(1)
   );
-  const roadDistanceKm = Number((straightLineKm * BARBADOS_ROAD_WINDING_FACTOR).toFixed(1));
+  const roadDistanceKm = Number((straightLineKm * ACTIVE_ISLAND.roadWindingFactor).toFixed(1));
   const estimatedDriveMinutes = Math.max(
     4,
-    Math.round((roadDistanceKm / BARBADOS_AVG_DRIVE_KMH) * 60)
+    Math.round((roadDistanceKm / ACTIVE_ISLAND.avgDriveKmh) * 60)
   );
 
   const sargassumLabel =

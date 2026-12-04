@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BARBADOS_BEACHES, getBeachBySlug } from "../beaches";
-import { findBestPivotBeach } from "../pivot";
+import { ACTIVE_ISLAND } from "../islandConfig";
+import { formatShortCalendarDate } from "../openMeteo";
+import { estimateUserDistanceAndDrive, findBestPivotBeach } from "../pivot";
+import { getGeoContextForPartner, ISLAND_PARTNERS } from "../sponsors";
 import {
   computeVectorExposure,
   describeWmoWeatherCode,
@@ -115,5 +118,31 @@ describe("BimBeachCheck Marine & Pivot Telemetry Engine", () => {
       tone: "bad",
     });
     expect(describeWmoWeatherCode(undefined).shortLabel).toBe("Fair");
+  });
+
+  it("exposes Barbados multi-island config, calendar date formatter, drive distance, and geo-sponsor helpers", () => {
+    expect(ACTIVE_ISLAND.id).toBe("barbados");
+    expect(ACTIVE_ISLAND.coastOrder).toHaveLength(4);
+    expect(formatShortCalendarDate("2026-12-04")).toBe("Dec 4");
+
+    const est = estimateUserDistanceAndDrive(13.075, -59.495, 13.0768, -59.6128);
+    expect(est.straightKm).toBeGreaterThan(0);
+    expect(est.roadKm).toBeGreaterThan(est.straightKm);
+    expect(est.driveMinutes).toBeGreaterThanOrEqual(2);
+    expect(est.shortBadge).toContain("km");
+    expect(est.shortBadge).toContain("min");
+
+    const timeoutPartner = ISLAND_PARTNERS.find((p) => p.id === "timeout-rent-a-car")!;
+    const nearAirport = getGeoContextForPartner(timeoutPartner, {
+      userCoords: { lat: 13.075, lon: -59.495 },
+    });
+    expect(nearAirport?.driveMinutes).toBeDefined();
+    expect(nearAirport?.label).toContain("min from you");
+
+    const delivery = getGeoContextForPartner(timeoutPartner, {
+      beachName: "Dover Beach",
+      coast: "South",
+    });
+    expect(delivery?.label).toBe("Delivers near Dover Beach");
   });
 });

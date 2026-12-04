@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { BeachTelemetryBundle } from "@/lib/openMeteo";
 import { getNearestCameraNeighbor } from "@/lib/cameras";
+import { ACTIVE_ISLAND } from "@/lib/islandConfig";
+import { haversineDistanceKm } from "@/lib/pivot";
 import { plainStatusLabel, statusToneClass } from "@/lib/scoring";
 
 interface IslandMapProps {
@@ -20,19 +22,21 @@ interface IslandMapProps {
   selectedSlug: string;
   /** Slugs of the top beaches right now, in rank order (index 0 = best) */
   bestSlugs?: string[];
+  externalUserLocation?: { lat: number; lon: number } | null;
+  onUserLocationResolved?: (coords: { lat: number; lon: number } | null, isRemote?: boolean) => void;
   onSelectBeach: (slug: string) => void;
   onOpenLiveCam: (slug: string) => void;
   dominantSwellLabel: string;
   dominantWindLabel: string;
 }
 
-const LAT_MIN = 13.032;
-const LAT_MAX = 13.342;
-const LON_MIN = -59.662;
-const LON_MAX = -59.408;
+const LAT_MIN = ACTIVE_ISLAND.bounds.latMin;
+const LAT_MAX = ACTIVE_ISLAND.bounds.latMax;
+const LON_MIN = ACTIVE_ISLAND.bounds.lonMin;
+const LON_MAX = ACTIVE_ISLAND.bounds.lonMax;
 
-const BARBADOS_CENTER_LAT = 13.1939;
-const BARBADOS_CENTER_LON = -59.5432;
+const BARBADOS_CENTER_LAT = ACTIVE_ISLAND.center.lat;
+const BARBADOS_CENTER_LON = ACTIVE_ISLAND.center.lon;
 
 const SVG_WIDTH = 560;
 const SVG_HEIGHT = 680;
@@ -48,20 +52,7 @@ export function projectLatLonToSvg(lat: number, lon: number): { x: number; y: nu
   };
 }
 
-function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const R = 6371;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) *
-      Math.cos(toRad(lat2)) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-}
+const haversineKm = haversineDistanceKm;
 
 // 45-point high-detail contour around Barbados coastlines
 const BARBADOS_COAST_COORDS: [number, number][] = [
@@ -140,6 +131,8 @@ export default function IslandMap({
   filteredSlugs,
   selectedSlug,
   bestSlugs = [],
+  externalUserLocation,
+  onUserLocationResolved,
   onSelectBeach,
   onOpenLiveCam,
   dominantSwellLabel,
@@ -150,9 +143,11 @@ export default function IslandMap({
   const [activeSector, setActiveSector] = useState<string>("island");
   const [isDragging, setIsDragging] = useState(false);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
-  const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null);
+  const [internalUserLocation, setInternalUserLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [locationBanner, setLocationBanner] = useState<string | null>(null);
   const [isLocating, setIsLocating] = useState(false);
+  const userLocation = externalUserLocation ?? internalUserLocation;
+  const setUserLocation = setInternalUserLocation;
   const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(
     null
   );
@@ -237,7 +232,7 @@ export default function IslandMap({
     }
   };
 
-  const fallbackToCalmestBeach = () => {
+  const fallbackToCalmestBeach = (customMsg?: string) => {
     const bestSlug = bestSlugs[0];
     const fallbackBundle =
       (bestSlug && beaches.find((b) => b.beach.slug === bestSlug)) ||
@@ -246,7 +241,8 @@ export default function IslandMap({
     if (fallbackBundle) {
       handleFocusOnBeach(fallbackBundle.beach.slug, true, 2.2);
       setLocationBanner(
-        `Showing #1 calmest beach in Barbados right now: ${fallbackBundle.beach.name}`
+        customMsg ||
+          `Showing #1 calmest beach in Barbados right now: ${fallbackBundle.beach.name}`
       );
     }
     setIsLocating(false);
@@ -272,13 +268,17 @@ export default function IslandMap({
           BARBADOS_CENTER_LON
         );
 
-        if (distToIslandKm > 60) {
+        if (distToIslandKm > ACTIVE_ISLAND.maxLocalRadiusKm) {
           setUserLocation(null);
-          fallbackToCalmestBeach();
+          onUserLocationResolved?.({ lat, lon }, true);
+          fallbackToCalmestBeach(
+            "Browsing from outside Barbados: showing #1 calmest beach right now"
+          );
           return;
         }
 
         setUserLocation({ lat, lon });
+        onUserLocationResolved?.({ lat, lon }, false);
 
         const greenCandidates = beaches.filter((b) => b.statusColor === "green");
         const pool = greenCandidates.length > 0 ? greenCandidates : beaches;

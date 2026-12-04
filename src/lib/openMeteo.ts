@@ -1,5 +1,6 @@
 import { BARBADOS_BEACHES, BeachDefinition, CoastSector } from "./beaches";
 import { BARBADOS_CAMERAS, getCamerasForBeach, setStaleCameraIds } from "./cameras";
+import { ACTIVE_ISLAND } from "./islandConfig";
 import { findBestPivotBeach, SafePivotRecommendation } from "./pivot";
 import {
   AIVisionGrade,
@@ -46,6 +47,7 @@ export interface HourlyForecastPoint {
 
 export interface DailyCoastForecastPoint {
   dateIso: string;
+  dateLabel: string;
   dayLabel: string;
   weatherCode: number;
   weatherLabel: string;
@@ -61,6 +63,7 @@ export interface DailyCoastForecastPoint {
 export interface IslandConditionsPayload {
   generatedAtIso: string;
   astDisplayTime: string;
+  currentDateFullLabel?: string;
   source: "open-meteo-live" | "open-meteo-fallback";
   tideSchedule: BarbadosTideSchedule;
   /** Camera ids whose snapshots have stopped updating (hidden everywhere in the UI) */
@@ -244,10 +247,10 @@ async function fetchMetNorwayBarbadosFallback(): Promise<{
 } | null> {
   try {
     const res = await fetch(
-      "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=13.1939&lon=-59.5432",
+      `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${ACTIVE_ISLAND.center.lat}&lon=${ACTIVE_ISLAND.center.lon}`,
       {
         headers: {
-          "User-Agent": "BimBeachTracker/1.0 (https://www.bimbeachtracker.com)",
+          "User-Agent": `BimBeachTracker/1.0 (${ACTIVE_ISLAND.baseUrl})`,
         },
         next: { revalidate: 300 },
       }
@@ -501,12 +504,7 @@ function getFallbackHourlyForecast(): HourlyForecastPoint[] {
   return points;
 }
 
-const COAST_HOURLY_COORDS: { coast: CoastSector; lat: number; lon: number }[] = [
-  { coast: "South", lat: 13.045, lon: -59.565 },
-  { coast: "West", lat: 13.175, lon: -59.655 },
-  { coast: "East/Southeast", lat: 13.185, lon: -59.435 },
-  { coast: "North", lat: 13.345, lon: -59.615 },
-];
+const COAST_HOURLY_COORDS = ACTIVE_ISLAND.coastForecastCoords;
 
 function parseHourlySeries(mHourly: any, wHourly: any, currentHourIso: string): HourlyForecastPoint[] {
   if (!mHourly?.time || !wHourly?.time) return getFallbackHourlyForecast();
@@ -554,6 +552,19 @@ function parseHourlySeries(mHourly: any, wHourly: any, currentHourIso: string): 
   return points.length > 0 ? points : getFallbackHourlyForecast();
 }
 
+export function formatShortCalendarDate(
+  dateIso: string,
+  timeZone: string = ACTIVE_ISLAND.timezone
+): string {
+  const parsed = new Date(`${dateIso}T12:00:00-04:00`);
+  if (Number.isNaN(parsed.getTime())) return dateIso;
+  return parsed.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone,
+  });
+}
+
 function getFallbackDailyForecast(): DailyCoastForecastPoint[] {
   const days: DailyCoastForecastPoint[] = [];
   const base = Date.now();
@@ -565,9 +576,10 @@ function getFallbackDailyForecast(): DailyCoastForecastPoint[] {
         ? "Today"
         : i === 1
         ? "Tmrw"
-        : d.toLocaleDateString("en-US", { weekday: "short", timeZone: "America/Barbados" });
+        : d.toLocaleDateString("en-US", { weekday: "short", timeZone: ACTIVE_ISLAND.timezone });
     days.push({
       dateIso,
+      dateLabel: formatShortCalendarDate(dateIso),
       dayLabel,
       weatherCode: 2,
       weatherLabel: "Partly Cloudy",
@@ -597,11 +609,12 @@ function parseDailySeries(mDaily: any, wDaily: any): DailyCoastForecastPoint[] {
         ? "Tmrw"
         : parsed.toLocaleDateString("en-US", {
             weekday: "short",
-            timeZone: "America/Barbados",
+            timeZone: ACTIVE_ISLAND.timezone,
           });
     const code = Number(wDaily.weather_code?.[i] ?? 2);
     points.push({
       dateIso,
+      dateLabel: formatShortCalendarDate(dateIso),
       dayLabel,
       weatherCode: code,
       weatherLabel: describeWmoWeatherCode(code).shortLabel,
@@ -748,16 +761,25 @@ export async function getIslandConditionsPayload(options?: {
   const sample = bundled[0];
 
   const astFormatter = new Intl.DateTimeFormat("en-BB", {
-    timeZone: "America/Barbados",
+    timeZone: ACTIVE_ISLAND.timezone,
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
     hour12: false,
   });
 
+  const currentDateFullLabel = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: ACTIVE_ISLAND.timezone,
+  });
+
   return {
     generatedAtIso: new Date().toISOString(),
     astDisplayTime: `${astFormatter.format(new Date())} AST`,
+    currentDateFullLabel,
     source: isLive ? "open-meteo-live" : "open-meteo-fallback",
     tideSchedule,
     staleCameraIds,

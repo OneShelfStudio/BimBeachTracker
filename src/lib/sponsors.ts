@@ -1,3 +1,6 @@
+import type { CoastSector } from "./beaches";
+import { estimateUserDistanceAndDrive } from "./pivot";
+
 export interface BeachPartnerConfig {
   beachSlug: string;
   beachLabel?: string;
@@ -31,6 +34,9 @@ export interface IslandPartnerConfig {
   badge: string;
   logoUrl: string;
   logoTone: "light" | "dark";
+  hubCoords?: { lat: number; lon: number; label: string }[];
+  priorityCoasts?: CoastSector[];
+  deliveryScope?: "island-wide" | "coast";
 }
 
 export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
@@ -51,6 +57,11 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     badge: "Island-Wide Partner",
     logoUrl: "/images/partners/timeout-rent-a-car.png",
     logoTone: "light",
+    hubCoords: [
+      { lat: 13.0746, lon: -59.4925, label: "BGI Airport" },
+      { lat: 13.106, lon: -59.613, label: "St. Michael" },
+    ],
+    deliveryScope: "island-wide",
   },
   {
     id: "ridge-car-rentals",
@@ -69,6 +80,8 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     badge: "Island-Wide Partner",
     logoUrl: "/images/partners/ridge-car-rentals.png",
     logoTone: "light",
+    hubCoords: [{ lat: 13.095, lon: -59.545, label: "Christ Church Hub" }],
+    deliveryScope: "island-wide",
   },
   {
     id: "gingara-barbados",
@@ -87,6 +100,8 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     badge: "Island-Wide Partner",
     logoUrl: "/images/partners/gingara-barbados.webp",
     logoTone: "dark",
+    hubCoords: [{ lat: 13.073, lon: -59.591, label: "South Coast Hub" }],
+    priorityCoasts: ["South", "West"],
   },
   {
     id: "keep-barbados-clean",
@@ -105,6 +120,7 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     badge: "Official Sponsor",
     logoUrl: "/images/partners/keep-barbados-clean.png",
     logoTone: "light",
+    deliveryScope: "island-wide",
   },
 ];
 
@@ -171,4 +187,50 @@ export function resolvePartnerDestination(
   } catch {
     return baseUrl;
   }
+}
+
+export function getGeoContextForPartner(
+  partner: IslandPartnerConfig,
+  opts?: {
+    userCoords?: { lat: number; lon: number } | null;
+    beachName?: string;
+    coast?: CoastSector;
+  }
+): { label: string; driveMinutes?: number } | null {
+  if (opts?.userCoords && partner.hubCoords && partner.hubCoords.length > 0) {
+    let bestMins = Infinity;
+    let bestLabel = partner.hubCoords[0].label;
+    for (const hub of partner.hubCoords) {
+      const est = estimateUserDistanceAndDrive(
+        opts.userCoords.lat,
+        opts.userCoords.lon,
+        hub.lat,
+        hub.lon
+      );
+      if (est.driveMinutes < bestMins) {
+        bestMins = est.driveMinutes;
+        bestLabel = hub.label;
+      }
+    }
+    if (bestMins <= 25) {
+      return {
+        label: `~${bestMins} min from you (${bestLabel})`,
+        driveMinutes: bestMins,
+      };
+    }
+  }
+
+  if (partner.deliveryScope === "island-wide" && opts?.beachName) {
+    return {
+      label: `Delivers near ${opts.beachName}`,
+    };
+  }
+
+  if (opts?.coast && partner.priorityCoasts?.includes(opts.coast)) {
+    return {
+      label: `Featured on ${opts.coast} Coast`,
+    };
+  }
+
+  return null;
 }

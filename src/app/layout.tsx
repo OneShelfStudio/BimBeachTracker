@@ -37,10 +37,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/bim-beach-tracker-logo.png",
-        width: 512,
-        height: 512,
-        alt: "BIM Beach Tracker Logo",
+        url: "/api/og?type=home",
+        width: 1200,
+        height: 630,
+        alt: "BIM Beach Tracker Live Barbados Beach Conditions",
       },
     ],
   },
@@ -53,6 +53,7 @@ export const metadata: Metadata = {
     title: "BimBeachTracker | Real-Time Barbados Coastal Guide",
     description:
       "All 46 Barbados beaches mapped with 40+ live webcams, real-time tides, wave heights, and sargassum seaweed tracking.",
+    images: ["/api/og?type=home"],
   },
 };
 
