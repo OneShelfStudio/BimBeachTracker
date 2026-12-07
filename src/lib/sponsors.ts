@@ -104,6 +104,26 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
     priorityCoasts: ["South", "West"],
   },
   {
+    id: "gfish-barbados",
+    name: "G Fish Watersports Barbados",
+    category: "PADI Dive Center & Snorkel Tours",
+    tagline: "Pebbles Beach Dive & Turtle Snorkel Tours",
+    description:
+      "Small-group PADI scuba diving and turtle & shipwreck snorkel tours departing right from Pebbles Beach in Carlisle Bay aboard Blessed, including 7:00 AM Early Bird racehorse & snorkel trips.",
+    highlights: [
+      "Located on Pebbles Beach",
+      "Turtle & Shipwreck Snorkel",
+      "PADI Scuba Diving",
+    ],
+    websiteUrl: "https://www.gfishbarbados.com/",
+    ctaLabel: "Visit GFishBarbados.com",
+    badge: "Pebbles Beach & Island Partner",
+    logoUrl: "/images/partners/gfish-barbados.png",
+    logoTone: "light",
+    hubCoords: [{ lat: 13.0793, lon: -59.6105, label: "Pebbles Beach" }],
+    priorityCoasts: ["South", "West"],
+  },
+  {
     id: "keep-barbados-clean",
     name: "Keep Barbados Clean",
     category: "Community Environmental Partner",
@@ -124,7 +144,22 @@ export const ISLAND_PARTNERS: IslandPartnerConfig[] = [
   },
 ];
 
-export const BEACH_PARTNERS: Record<string, BeachPartnerConfig> = {};
+export const BEACH_PARTNERS: Record<string, BeachPartnerConfig> = {
+  "pebbles-beach": {
+    beachSlug: "pebbles-beach",
+    beachLabel: "Pebbles Beach",
+    partnerName: "G Fish Watersports Barbados",
+    category: "Catamaran & Snorkel",
+    headline: "G Fish Watersports: Pebbles Beach Dive & Turtle Snorkel",
+    perkOffer:
+      "Right on the sand at Pebbles Beach! Join G for small-group PADI scuba diving, Carlisle Bay shipwreck & turtle snorkeling, and 7:00 AM Early Bird horse-swim tours aboard Blessed.",
+    priceHint: "Direct Beachfront Departure · gfishbarbados.com",
+    ctaLabel: "Book at GFishBarbados.com",
+    ctaUrl: "https://www.gfishbarbados.com/",
+    isSponsored: true,
+    monthlyRateUsd: 50,
+  },
+};
 
 export function getPartnerForBeach(
   beachSlug: string,

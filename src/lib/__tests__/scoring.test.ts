@@ -3,7 +3,12 @@ import { BARBADOS_BEACHES, getBeachBySlug } from "../beaches";
 import { ACTIVE_ISLAND } from "../islandConfig";
 import { formatShortCalendarDate } from "../openMeteo";
 import { estimateUserDistanceAndDrive, findBestPivotBeach } from "../pivot";
-import { getGeoContextForPartner, ISLAND_PARTNERS } from "../sponsors";
+import {
+  BEACH_PARTNERS,
+  getGeoContextForPartner,
+  getPartnerForBeach,
+  ISLAND_PARTNERS,
+} from "../sponsors";
 import {
   computeVectorExposure,
   describeWmoWeatherCode,
@@ -144,5 +149,18 @@ describe("BimBeachCheck Marine & Pivot Telemetry Engine", () => {
       coast: "South",
     });
     expect(delivery?.label).toBe("Delivers near Dover Beach");
+  });
+
+  it("includes G Fish Watersports on Pebbles Beach & Island Partners and local verified beach photos", () => {
+    expect(BEACH_PARTNERS["pebbles-beach"]?.isSponsored).toBe(true);
+    expect(getPartnerForBeach("pebbles-beach", "Pebbles Beach").ctaUrl).toContain(
+      "gfishbarbados.com"
+    );
+    expect(ISLAND_PARTNERS.some((p) => p.id === "gfish-barbados")).toBe(true);
+
+    for (const b of BARBADOS_BEACHES) {
+      expect(b.coverPhoto).toBe(`/images/beaches/${b.slug}.jpg`);
+      expect(b.photoAttribution).toBeTruthy();
+    }
   });
 });

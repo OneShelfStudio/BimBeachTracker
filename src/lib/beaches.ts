@@ -1,3 +1,5 @@
+import beachPhotosManifest from "./beachPhotos.json";
+
 export type CoastSector = "South" | "West" | "East/Southeast" | "North";
 
 export interface BeachDefinition {
@@ -29,9 +31,16 @@ export interface BeachDefinition {
   amenities?: string[];
   /** Curated coastal photo used when no live camera is present or as fallback */
   coverPhoto: string;
+  /** Attribution for geo-verified Wikimedia Commons / Google Places photo */
+  photoAttribution?: string;
 }
 
-export const BARBADOS_BEACHES: BeachDefinition[] = [
+const VERIFIED_PHOTOS = beachPhotosManifest as Record<
+  string,
+  { src: string; attribution?: string; source?: string }
+>;
+
+const RAW_BARBADOS_BEACHES: BeachDefinition[] = [
   // ============================================================================
   // SOUTH COAST (15 Beaches: From Needham's Point Eastward to Long Beach)
   // ============================================================================
@@ -1081,6 +1090,19 @@ export const BARBADOS_BEACHES: BeachDefinition[] = [
     coverPhoto: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1000&q=80",
   },
 ];
+
+export const BARBADOS_BEACHES: BeachDefinition[] = RAW_BARBADOS_BEACHES.map(
+  (beach) => {
+    const verified = VERIFIED_PHOTOS[beach.slug];
+    return verified?.src
+      ? {
+          ...beach,
+          coverPhoto: verified.src,
+          photoAttribution: verified.attribution,
+        }
+      : beach;
+  }
+);
 
 export function getBeachBySlug(slug: string): BeachDefinition | undefined {
   return BARBADOS_BEACHES.find((b) => b.slug === slug);

@@ -584,8 +584,34 @@ export default async function BeachStationDetailPage({
               <strong className="text-amber-300">Webcam Ownership Notice:</strong> BimBeachTracker does not own or operate these coastal webcam feeds. For issues with individual government beach cameras, please contact the Barbados National Conservation Commission (NCC) at (246) 536-0617, ncc@ncc.gov.bb, or www.nccbarbados.com.
             </p>
           </div>
-        ) : nearestCam ? (
-          <div className="rounded-sm border border-white/15 bg-[#06101b] p-6 sm:p-8 space-y-4">
+        ) : (
+          <div className="space-y-6">
+            <div className="rounded-sm border border-white/15 bg-[#06101b] p-6 sm:p-8 space-y-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
+                  Geo-Verified Beach View
+                </p>
+                <h2 className="mt-1 font-serif text-2xl font-bold text-white">
+                  {beach.name} Shoreline Photo
+                </h2>
+              </div>
+              <div className="overflow-hidden rounded-sm border border-white/15 bg-black max-w-2xl">
+                <ZoomableCamImage
+                  src={beach.coverPhoto}
+                  alt={beach.name}
+                  title={`${beach.name} · ${beach.coast} Coast`}
+                  subtitle={beach.photoAttribution || `${beach.parish}, Barbados`}
+                />
+                {beach.photoAttribution && (
+                  <p className="px-4 py-2.5 text-[11px] text-slate-400 border-t border-white/10">
+                    {beach.photoAttribution}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {nearestCam && (
+              <div className="rounded-sm border border-white/15 bg-[#06101b] p-6 sm:p-8 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
@@ -625,8 +651,10 @@ export default async function BeachStationDetailPage({
                 </span>
               </div>
             </div>
+              </div>
+            )}
           </div>
-        ) : null}
+        )}
 
         {/* Featured Local Beach Spot / Empty Sponsor Slot */}
         <div className="rounded-sm border border-dashed border-amber-300/40 bg-[#06101b] p-6 sm:p-8 space-y-3">
@@ -649,7 +677,7 @@ export default async function BeachStationDetailPage({
             )}
             {partner.isSponsored ? (
               <a
-                href={partner.ctaUrl}
+                href={buildPartnerOutUrl(partner.beachSlug, `beach_spotlight_${beach.slug}`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"

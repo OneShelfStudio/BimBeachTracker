@@ -26,7 +26,7 @@ import {
   HourlyForecastPoint,
 } from "@/lib/openMeteo";
 import { getCamerasForBeach, getNearestCameraNeighbor } from "@/lib/cameras";
-import { getPartnerForBeach } from "@/lib/sponsors";
+import { buildPartnerOutUrl, getPartnerForBeach } from "@/lib/sponsors";
 import {
   analyzeWindSurfaceEffect,
   plainStatusLabel,
@@ -312,6 +312,11 @@ export default function ConditionsPanel({
           {beach.vibeTag && (
             <p className="mt-1 text-xs sm:text-sm text-cyan-200/90 font-light">
               {beach.vibeTag}
+            </p>
+          )}
+          {!beach.hasLiveCam && fullBeach.photoAttribution && (
+            <p className="mt-1 text-[10px] text-slate-400/90">
+              {fullBeach.photoAttribution}
             </p>
           )}
         </div>
@@ -808,7 +813,7 @@ export default function ConditionsPanel({
                     )}
                     {partner.isSponsored ? (
                       <a
-                        href={partner.ctaUrl}
+                        href={buildPartnerOutUrl(partner.beachSlug, `panel_${beach.slug}`)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
