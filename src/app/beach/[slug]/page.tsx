@@ -534,6 +534,57 @@ export default async function BeachStationDetailPage({
           )}
         </div>
 
+        {/* Sponsored Local Beach Business (shown high up right after Hero Card) */}
+        {partner.isSponsored && (
+          <div className="rounded-sm border border-amber-300/50 bg-[#071628] p-5 sm:p-7 shadow-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+              {partner.logoUrl && (
+                <div
+                  className={`h-24 w-full sm:w-32 shrink-0 rounded-sm p-3 flex items-center justify-center ${
+                    partner.logoTone === "dark"
+                      ? "bg-[#040f1d] ring-1 ring-inset ring-white/10"
+                      : "bg-white ring-1 ring-inset ring-slate-900/10"
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={partner.logoUrl}
+                    alt={partner.partnerName}
+                    className="max-h-20 max-w-full object-contain"
+                  />
+                </div>
+              )}
+              <div className="flex-1 space-y-2.5">
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300 block">
+                  On the Sand at {beach.name} · {partner.category}
+                </span>
+                <h2 className="font-serif text-2xl font-bold text-white">
+                  {partner.partnerName}
+                </h2>
+                <p className="text-sm text-slate-300 font-light leading-relaxed">
+                  {partner.perkOffer}
+                </p>
+                <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
+                  {partner.priceHint && (
+                    <span className="text-xs font-medium text-amber-200">
+                      {partner.priceHint}
+                    </span>
+                  )}
+                  <a
+                    href={buildPartnerOutUrl(partner.beachSlug, `beach_spotlight_${beach.slug}`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
+                  >
+                    <span>{partner.ctaLabel}</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         <AdUnit
           slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BEACH_SLUG || process.env.NEXT_PUBLIC_ADSENSE_SLOT_BEACH_TOP || "4800798822"}
           variant="beach"
@@ -656,45 +707,33 @@ export default async function BeachStationDetailPage({
           </div>
         )}
 
-        {/* Featured Local Beach Spot / Empty Sponsor Slot */}
-        <div className="rounded-sm border border-dashed border-amber-300/40 bg-[#06101b] p-6 sm:p-8 space-y-3">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
-            {partner.isSponsored
-              ? `On the Sand · ${partner.category}`
-              : "Empty Sponsor Slot · Rent This Space"}
-          </span>
-          <h3 className="font-serif text-2xl font-bold text-white">
-            {partner.partnerName}
-          </h3>
-          <p className="text-sm text-slate-300 font-light leading-relaxed">
-            {partner.perkOffer}
-          </p>
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-            {partner.priceHint && (
-              <span className="text-xs font-medium text-amber-200">
-                {partner.priceHint}
-              </span>
-            )}
-            {partner.isSponsored ? (
-              <a
-                href={buildPartnerOutUrl(partner.beachSlug, `beach_spotlight_${beach.slug}`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
-              >
-                <span>{partner.ctaLabel}</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            ) : (
+        {/* Empty Sponsor Slot (only shown below cameras when no local sponsor is assigned) */}
+        {!partner.isSponsored && (
+          <div className="rounded-sm border border-dashed border-amber-300/40 bg-[#06101b] p-6 sm:p-8 space-y-3">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
+              Empty Sponsor Slot · Rent This Space
+            </span>
+            <h3 className="font-serif text-2xl font-bold text-white">
+              {partner.partnerName}
+            </h3>
+            <p className="text-sm text-slate-300 font-light leading-relaxed">
+              {partner.perkOffer}
+            </p>
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+              {partner.priceHint && (
+                <span className="text-xs font-medium text-amber-200">
+                  {partner.priceHint}
+                </span>
+              )}
               <Link
                 href="/sponsor"
                 className="inline-flex items-center gap-1.5 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
               >
                 <span>Rent This Space &amp; View Rates →</span>
               </Link>
-            )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Island-Wide Partners */}
         <div className="rounded-sm border border-white/15 bg-[#06101b] p-6 sm:p-8 space-y-4">

@@ -20,6 +20,8 @@ export interface BeachPartnerConfig {
   ctaUrl: string;
   isSponsored: boolean;
   monthlyRateUsd: number;
+  logoUrl?: string;
+  logoTone?: "light" | "dark";
 }
 
 export interface IslandPartnerConfig {
@@ -158,6 +160,8 @@ export const BEACH_PARTNERS: Record<string, BeachPartnerConfig> = {
     ctaUrl: "https://www.gfishbarbados.com/",
     isSponsored: true,
     monthlyRateUsd: 50,
+    logoUrl: "/images/partners/gfish-barbados.png",
+    logoTone: "light",
   },
 };
 

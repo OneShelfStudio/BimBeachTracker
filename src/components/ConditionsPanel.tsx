@@ -799,12 +799,26 @@ export default function ConditionsPanel({
                       Rates &amp; Payment Info
                     </Link>
                   </div>
-                  <h4 className="font-serif text-lg font-bold text-white">
-                    {partner.headline}
-                  </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed font-light">
-                    {partner.perkOffer}
-                  </p>
+                  <div className="flex items-start gap-3">
+                    {partner.logoUrl && (
+                      <div className="h-14 w-16 shrink-0 rounded-sm bg-white p-1.5 flex items-center justify-center ring-1 ring-inset ring-slate-900/10">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={partner.logoUrl}
+                          alt={partner.partnerName}
+                          className="max-h-11 max-w-full object-contain"
+                        />
+                      </div>
+                    )}
+                    <div className="space-y-1">
+                      <h4 className="font-serif text-lg font-bold text-white">
+                        {partner.headline}
+                      </h4>
+                      <p className="text-xs text-slate-300 leading-relaxed font-light">
+                        {partner.perkOffer}
+                      </p>
+                    </div>
+                  </div>
                   <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
                     {partner.priceHint && (
                       <span className="text-[11px] font-semibold text-amber-200">
