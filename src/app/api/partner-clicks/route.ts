@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { ISLAND_PARTNERS } from "@/lib/sponsors";
-import { getMergedPartnerClicksSummary } from "@/lib/supabase";
+import {
+  getMergedPartnerClicksSummary,
+  getPersistenceBackendLabel,
+} from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const summary = await getMergedPartnerClicksSummary();
+  const persistence = getPersistenceBackendLabel();
   const partners = ISLAND_PARTNERS.map((p) => ({
     id: p.id,
     name: p.name,
@@ -17,6 +21,7 @@ export async function GET() {
   return NextResponse.json(
     {
       generatedAtIso: new Date().toISOString(),
+      persistence,
       partners,
       summary,
     },

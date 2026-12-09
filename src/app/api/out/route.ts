@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  recordPartnerClick(partnerId, source, destination);
+  await recordPartnerClick(partnerId, source, destination);
 
   return NextResponse.redirect(destination, {
     status: 302,

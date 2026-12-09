@@ -191,6 +191,17 @@ export function getFeaturedPartnersList(): BeachPartnerConfig[] {
 }
 
 /**
+ * Maps beach-specific sponsor slugs to their unified partner ID for click attribution.
+ */
+export const PARTNER_CLICK_ALIASES: Record<string, string> = {
+  "pebbles-beach": "gfish-barbados",
+};
+
+export function canonicalizePartnerClickId(partnerId: string): string {
+  return PARTNER_CLICK_ALIASES[partnerId] || partnerId;
+}
+
+/**
  * Returns the first-party outbound redirect URL for any featured partner so every
  * click is counted in `/api/partner-clicks` and UTM-tagged for the partner.
  */

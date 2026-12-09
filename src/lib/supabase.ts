@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { AIVisionGrade, InshoreChopLevel } from "./scoring";
+import { canonicalizePartnerClickId } from "./sponsors";
 
 export interface VerifiedCheckInRecord {
   id: string;
@@ -121,39 +122,93 @@ export function prependStoredCheckIn(record: VerifiedCheckInRecord): void {
   globalStore.__bimCheckIns = [record, ...globalStore.__bimCheckIns!].slice(0, 60);
 }
 
-export function recordPartnerClick(
+export function getPersistenceBackendLabel(): "supabase" | "sanity" | "memory" {
+  if (getServiceSupabase()) return "supabase";
+  const sanityProject = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+  const sanityToken = process.env.SANITY_API_TOKEN;
+  if (sanityProject && sanityToken) return "sanity";
+  return "memory";
+}
+
+function getSanityWriteConfig(): { projectId: string; dataset: string; token: string } | null {
+  const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+  const token = process.env.SANITY_API_TOKEN;
+  if (!projectId || !token) return null;
+  const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
+  return { projectId, dataset, token };
+}
+
+export async function recordPartnerClick(
   partnerId: string,
   source: string,
   targetUrl: string
-): void {
+): Promise<void> {
+  const canonicalId = canonicalizePartnerClickId(partnerId);
   const store = globalStore.__bimPartnerClicks!;
   const timestampIso = new Date().toISOString();
 
   store.totalClicks += 1;
-  store.totalByPartner[partnerId] = (store.totalByPartner[partnerId] || 0) + 1;
-  if (!store.byPartnerAndSource[partnerId]) {
-    store.byPartnerAndSource[partnerId] = {};
+  store.totalByPartner[canonicalId] = (store.totalByPartner[canonicalId] || 0) + 1;
+  if (!store.byPartnerAndSource[canonicalId]) {
+    store.byPartnerAndSource[canonicalId] = {};
   }
-  store.byPartnerAndSource[partnerId][source] =
-    (store.byPartnerAndSource[partnerId][source] || 0) + 1;
+  store.byPartnerAndSource[canonicalId][source] =
+    (store.byPartnerAndSource[canonicalId][source] || 0) + 1;
 
   store.recentClicks = [
-    { partnerId, source, targetUrl, timestampIso },
+    { partnerId: canonicalId, source, targetUrl, timestampIso },
     ...store.recentClicks,
   ].slice(0, 200);
 
-  const client = getServiceSupabase();
-  if (client) {
-    void Promise.resolve(
-      client
-        .from("partner_clicks")
-        .insert({
-          partner_id: partnerId,
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1500);
+
+  try {
+    const client = getServiceSupabase();
+    if (client) {
+      await Promise.race([
+        client.from("partner_clicks").insert({
+          partner_id: canonicalId,
           source,
           target_url: targetUrl,
           created_at: timestampIso,
-        })
-    ).catch(() => {});
+        }),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ]);
+      return;
+    }
+
+    const sanity = getSanityWriteConfig();
+    if (sanity) {
+      await fetch(
+        `https://${sanity.projectId}.api.sanity.io/v2024-01-01/data/mutate/${sanity.dataset}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${sanity.token}`,
+          },
+          body: JSON.stringify({
+            mutations: [
+              {
+                create: {
+                  _type: "partnerClick",
+                  partnerId: canonicalId,
+                  source,
+                  targetUrl,
+                  createdAt: timestampIso,
+                },
+              },
+            ],
+          }),
+          signal: controller.signal,
+        }
+      );
+    }
+  } catch {
+    // Keep redirect non-blocking even if persistence write times out
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -164,45 +219,131 @@ export function getPartnerClicksSummary(): PartnerClickSummary {
 export async function getMergedPartnerClicksSummary(): Promise<PartnerClickSummary> {
   const mem = getPartnerClicksSummary();
   const client = getServiceSupabase();
-  if (!client) return mem;
 
-  try {
-    const { data, error } = await client
-      .from("partner_clicks")
-      .select("partner_id, source, target_url, created_at")
-      .order("created_at", { ascending: false })
-      .limit(2000);
-
-    if (error || !Array.isArray(data) || data.length < mem.totalClicks) {
-      return mem;
-    }
-
+  const buildSummary = (
+    rows: { partnerId: string; source: string; targetUrl: string; timestampIso: string }[]
+  ): PartnerClickSummary => {
     const totalByPartner: Record<string, number> = {};
     const byPartnerAndSource: Record<string, Record<string, number>> = {};
     const recentClicks: PartnerClickEvent[] = [];
 
-    for (const row of data) {
-      const pid = String(row.partner_id || "");
-      const src = String(row.source || "site");
-      const targetUrl = String(row.target_url || "");
-      const timestampIso = String(row.created_at || new Date().toISOString());
+    for (const row of rows) {
+      const pid = canonicalizePartnerClickId(row.partnerId);
       if (!pid) continue;
-
+      const src = row.source || "site";
       totalByPartner[pid] = (totalByPartner[pid] || 0) + 1;
       if (!byPartnerAndSource[pid]) byPartnerAndSource[pid] = {};
       byPartnerAndSource[pid][src] = (byPartnerAndSource[pid][src] || 0) + 1;
-
       if (recentClicks.length < 50) {
-        recentClicks.push({ partnerId: pid, source: src, targetUrl, timestampIso });
+        recentClicks.push({
+          partnerId: pid,
+          source: src,
+          targetUrl: row.targetUrl,
+          timestampIso: row.timestampIso,
+        });
       }
     }
 
     return {
-      totalClicks: data.length,
+      totalClicks: rows.length,
       totalByPartner,
       byPartnerAndSource,
       recentClicks,
     };
+  };
+
+  if (client) {
+    try {
+      const { data, error } = await client
+        .from("partner_clicks")
+        .select("partner_id, source, target_url, created_at")
+        .order("created_at", { ascending: false })
+        .limit(2000);
+
+      if (!error && Array.isArray(data) && data.length >= mem.totalClicks) {
+        return buildSummary(
+          data.map((r) => ({
+            partnerId: String(r.partner_id || ""),
+            source: String(r.source || "site"),
+            targetUrl: String(r.target_url || ""),
+            timestampIso: String(r.created_at || new Date().toISOString()),
+          }))
+        );
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+
+  const sanity = getSanityWriteConfig();
+  if (sanity) {
+    try {
+      const groq = encodeURIComponent(
+        `*[_type == "partnerClick"] | order(createdAt desc)[0...2000]{partnerId, source, targetUrl, createdAt}`
+      );
+      const res = await fetch(
+        `https://${sanity.projectId}.api.sanity.io/v2024-01-01/data/query/${sanity.dataset}?query=${groq}`,
+        {
+          headers: { Authorization: `Bearer ${sanity.token}` },
+          cache: "no-store",
+        }
+      );
+      if (res.ok) {
+        const json = await res.json();
+        const rows = Array.isArray(json?.result) ? json.result : [];
+        if (rows.length >= mem.totalClicks) {
+          return buildSummary(
+            rows.map((r: any) => ({
+              partnerId: String(r.partnerId || ""),
+              source: String(r.source || "site"),
+              targetUrl: String(r.targetUrl || ""),
+              timestampIso: String(r.createdAt || new Date().toISOString()),
+            }))
+          );
+        }
+      }
+    } catch {
+      // Fallback to in-memory
+    }
+  }
+
+  return mem;
+}
+
+export async function getMergedCheckIns(beachSlug?: string): Promise<VerifiedCheckInRecord[]> {
+  const mem = getStoredCheckIns(beachSlug);
+  const client = getServiceSupabase();
+  if (!client) return mem;
+
+  try {
+    let query = client
+      .from("crowd_checkins")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(40);
+    if (beachSlug) {
+      query = query.eq("beach_slug", beachSlug);
+    }
+    const { data, error } = await query;
+    if (error || !Array.isArray(data) || data.length === 0) return mem;
+
+    return data.map((row: any) => ({
+      id: String(row.id || `db-${row.created_at}`),
+      beachSlug: String(row.beach_slug || ""),
+      beachName: String(row.beach_name || ""),
+      reporterHandle: String(row.reporter_handle || "Beachgoer"),
+      sargassumLevel: row.sargassum_level || "None (0%)",
+      waterChop: row.water_chop || "Glassy",
+      photoDataUrl: String(row.photo_url || ""),
+      lat: Number(row.lat || 0),
+      lon: Number(row.lon || 0),
+      gpsDistanceMeters: Number(row.gps_distance_meters || 0),
+      gpsVerified: Boolean(row.gps_verified),
+      sha256Digest: String(row.sha256_digest || "db"),
+      astTimestampLabel: String(row.ast_timestamp_label || "Recent"),
+      createdAtIso: String(row.created_at || new Date().toISOString()),
+      notes: row.notes ? String(row.notes) : undefined,
+    }));
   } catch {
     return mem;
   }

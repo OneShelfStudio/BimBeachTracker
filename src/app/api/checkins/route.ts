@@ -3,8 +3,8 @@ import { z } from "zod";
 import { getBeachBySlug } from "@/lib/beaches";
 import { haversineDistanceKm } from "@/lib/pivot";
 import {
+  getMergedCheckIns,
   getServiceSupabase,
-  getStoredCheckIns,
   prependStoredCheckIn,
   upsertStoredAiGrade,
   VerifiedCheckInRecord,
@@ -27,7 +27,7 @@ const CreateCheckInSchema = z.object({
 
 export async function GET(req: NextRequest) {
   const beachSlug = req.nextUrl.searchParams.get("beachSlug") || undefined;
-  const checkIns = getStoredCheckIns(beachSlug);
+  const checkIns = await getMergedCheckIns(beachSlug);
   return NextResponse.json({ checkIns });
 }
 

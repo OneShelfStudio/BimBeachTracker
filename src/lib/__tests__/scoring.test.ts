@@ -5,6 +5,7 @@ import { formatShortCalendarDate } from "../openMeteo";
 import { estimateUserDistanceAndDrive, findBestPivotBeach } from "../pivot";
 import {
   BEACH_PARTNERS,
+  canonicalizePartnerClickId,
   getGeoContextForPartner,
   getPartnerForBeach,
   ISLAND_PARTNERS,
@@ -157,6 +158,8 @@ describe("BimBeachCheck Marine & Pivot Telemetry Engine", () => {
       "gfishbarbados.com"
     );
     expect(ISLAND_PARTNERS.some((p) => p.id === "gfish-barbados")).toBe(true);
+    expect(canonicalizePartnerClickId("pebbles-beach")).toBe("gfish-barbados");
+    expect(canonicalizePartnerClickId("timeout-rent-a-car")).toBe("timeout-rent-a-car");
 
     for (const b of BARBADOS_BEACHES) {
       expect(b.coverPhoto).toBe(`/images/beaches/${b.slug}.jpg`);
