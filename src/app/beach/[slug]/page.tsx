@@ -15,17 +15,17 @@ import { BARBADOS_BEACHES, getBeachBySlug } from "@/lib/beaches";
 import { getCamerasForBeach, getNearestCameraNeighbor } from "@/lib/cameras";
 import { getIslandConditionsPayload } from "@/lib/openMeteo";
 import {
-  buildPartnerOutUrl,
   getGeoContextForPartner,
   getPartnerForBeach,
   ISLAND_PARTNERS,
 } from "@/lib/sponsors";
-import { analyzeWindSurfaceEffect, predictInshoreWave } from "@/lib/scoring";
+import { analyzeWindSurfaceEffect, predictInshoreWave, rankBestRightNow } from "@/lib/scoring";
 import AdUnit from "@/components/AdUnit";
 import BeachAffiliateStrip from "@/components/BeachAffiliateStrip";
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
+import TrackedPartnerLink from "@/components/TrackedPartnerLink";
 import ZoomableCamImage from "@/components/ZoomableCamImage";
 
 export const revalidate = 300;
@@ -100,6 +100,9 @@ export default async function BeachStationDetailPage({
     : Math.floor(Date.now() / 60000);
   const pivot = telemetry.pivotRecommendation;
   const partner = getPartnerForBeach(beach.slug, beach.name);
+  const topCalmBeaches = rankBestRightNow(payload.beaches, 3).filter(
+    (b) => b.beach.slug !== beach.slug
+  );
 
   const friendlyWater =
     telemetry.inshoreWaveM <= 0.25
@@ -570,17 +573,50 @@ export default async function BeachStationDetailPage({
                       {partner.priceHint}
                     </span>
                   )}
-                  <a
-                    href={buildPartnerOutUrl(partner.beachSlug, `beach_spotlight_${beach.slug}`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <TrackedPartnerLink
+                    partnerId={partner.beachSlug}
+                    source={`beach_spotlight_${beach.slug}`}
                     className="inline-flex items-center gap-1.5 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
                   >
                     <span>{partner.ctaLabel}</span>
                     <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
+                  </TrackedPartnerLink>
                 </div>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Quick Island Alternatives to Reduce Bounce Rate */}
+        {topCalmBeaches.length > 0 && (
+          <div className="rounded-sm border border-white/10 bg-[#040e1b]/95 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-bold uppercase tracking-wider text-amber-300">
+                Calmest Nearby Today:
+              </span>
+              {topCalmBeaches.map((alt) => (
+                <Link
+                  key={alt.beach.slug}
+                  href={`/beach/${alt.beach.slug}`}
+                  className="rounded-sm border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:border-amber-300 hover:text-amber-200 transition"
+                >
+                  {alt.beach.name.replace(/\s*\([^)]*\)/g, "")} ({alt.inshoreWaveM.toFixed(2)}m)
+                </Link>
+              ))}
+            </div>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/cameras"
+                className="font-bold uppercase tracking-wider text-cyan-300 hover:text-cyan-200 underline underline-offset-4"
+              >
+                Live Webcams
+              </Link>
+              <Link
+                href="/guides"
+                className="font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
+              >
+                Beach Guides
+              </Link>
             </div>
           </div>
         )}
@@ -797,15 +833,14 @@ export default async function BeachStationDetailPage({
                     {ip.description}
                   </p>
                 </div>
-                <a
-                  href={buildPartnerOutUrl(ip.id, `beach_${beach.slug}`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <TrackedPartnerLink
+                  partnerId={ip.id}
+                  source={`beach_${beach.slug}`}
                   className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
                 >
                   <span>{ip.ctaLabel}</span>
                   <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                </TrackedPartnerLink>
               </div>
               );
             })}
@@ -826,15 +861,14 @@ export default async function BeachStationDetailPage({
               <strong className="text-white font-semibold">www.keepbarbadosclean.com</strong>, supporting island-wide beach and community cleanups across Barbados.
             </p>
           </div>
-          <a
-            href={buildPartnerOutUrl("keep-barbados-clean", `beach_${beach.slug}_banner`)}
-            target="_blank"
-            rel="noopener noreferrer"
+          <TrackedPartnerLink
+            partnerId="keep-barbados-clean"
+            source={`beach_${beach.slug}_banner`}
             className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-400/20 transition"
           >
             <span>Visit KeepBarbadosClean.com</span>
             <ExternalLink className="h-3.5 w-3.5" />
-          </a>
+          </TrackedPartnerLink>
         </div>
         </div>
       </div>

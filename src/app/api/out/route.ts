@@ -26,14 +26,26 @@ export async function GET(req: NextRequest) {
   }
 
   const ua = req.headers.get("user-agent") || "";
+  const referer = req.headers.get("referer") || "";
+  const fetchSite = (req.headers.get("sec-fetch-site") || "").toLowerCase();
+  const fetchDest = (req.headers.get("sec-fetch-dest") || "").toLowerCase();
   const purpose = (
     req.headers.get("purpose") ||
     req.headers.get("x-purpose") ||
     req.headers.get("sec-purpose") ||
     ""
   ).toLowerCase();
+  const hasSiteOrigin =
+    referer.includes("bimbeachtracker.com") ||
+    referer.includes("localhost") ||
+    fetchSite === "same-origin";
+  const isRealDocNav = !fetchDest || fetchDest === "document";
   const isBotOrPrefetch =
-    !ua || BOT_UA_RE.test(ua) || purpose.includes("prefetch");
+    !ua ||
+    BOT_UA_RE.test(ua) ||
+    purpose.includes("prefetch") ||
+    !hasSiteOrigin ||
+    !isRealDocNav;
 
   if (!isBotOrPrefetch) {
     await recordPartnerClick(partnerId, source, destination);

@@ -63,6 +63,11 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/guides" className="hover:text-white transition">
+                  Barbados Beach Guides
+                </Link>
+              </li>
+              <li>
                 <Link href="/partners" className="hover:text-white transition">
                   Featured Barbados Partners
                 </Link>

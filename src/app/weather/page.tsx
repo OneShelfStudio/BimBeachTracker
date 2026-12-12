@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { CloudRain, Compass, Droplets, Sun, Waves, Wind } from "lucide-react";
 import { getIslandConditionsPayload } from "@/lib/openMeteo";
 import { ACTIVE_ISLAND } from "@/lib/islandConfig";
+import { rankBestRightNow } from "@/lib/scoring";
 import type { CoastSector } from "@/lib/beaches";
 import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
@@ -50,6 +51,30 @@ const COAST_DESCRIPTIONS: Record<CoastSector, string> = {
 
 export default async function WeatherPage() {
   const payload = await getIslandConditionsPayload();
+  const topCalm = rankBestRightNow(payload.beaches, 3);
+
+  const weatherFaqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "What is the Barbados beach weather and water temperature today?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: `Updated ${payload.currentDateFullLabel || "today"} (${payload.astDisplayTime}): ${payload.beaches[0]?.marine.weatherLabel || "Tropical breeze"} with water temperature around ${(payload.beaches[0]?.marine.waterTempC ?? 28.4).toFixed(1)}C and ${payload.islandSummary.dominantWindLabel}.`,
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Which Barbados coast has the best beach weather and calmest water today?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: `Top calm beaches right now include ${topCalm.map((b) => `${b.beach.name} (${b.inshoreWaveM.toFixed(2)}m)`).join(", ")}.`,
+        },
+      },
+    ],
+  };
 
   const sampleByCoast = COAST_ORDER.map((coast) => {
     const matches = payload.beaches.filter((b) => b.beach.coast === coast);
@@ -61,6 +86,10 @@ export default async function WeatherPage() {
   return (
     <div className="relative min-h-screen bg-[#030d18] text-slate-100 overflow-x-hidden">
       <OceanBackground />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(weatherFaqJsonLd) }}
+      />
       <SiteNav />
 
       <main className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 space-y-10">
@@ -81,6 +110,28 @@ export default async function WeatherPage() {
           <p className="max-w-3xl text-sm sm:text-base text-slate-300 font-light leading-relaxed">
             Real-time sky conditions, feels-like temperatures, humidity, rain probability, trade winds, and 7-day wave outlooks broken down by Barbados coast sector.
           </p>
+          {topCalm.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
+              <span className="font-bold uppercase tracking-wider text-amber-300">
+                Calmest Beaches Right Now:
+              </span>
+              {topCalm.map((b) => (
+                <Link
+                  key={b.beach.slug}
+                  href={`/beach/${b.beach.slug}`}
+                  className="rounded-sm border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:border-amber-300 hover:text-amber-200 transition"
+                >
+                  {b.beach.name.replace(/\s*\([^)]*\)/g, "")} ({b.inshoreWaveM.toFixed(2)}m)
+                </Link>
+              ))}
+              <Link
+                href="/cameras"
+                className="ml-auto font-bold uppercase tracking-wider text-cyan-300 hover:text-cyan-200 underline underline-offset-4"
+              >
+                Watch Live Cams →
+              </Link>
+            </div>
+          )}
         </header>
 
         {/* Live Coast Weather Summary Cards */}

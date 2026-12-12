@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { BARBADOS_BEACHES } from "@/lib/beaches";
+import { BARBADOS_GUIDES } from "@/lib/guides";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.bimbeachtracker.com";
@@ -56,6 +57,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  const guideEntries: MetadataRoute.Sitemap = [
+    {
+      url: `${baseUrl}/guides`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.85,
+    },
+    ...BARBADOS_GUIDES.map((g) => ({
+      url: `${baseUrl}/guides/${g.slug}`,
+      lastModified: now,
+      changeFrequency: "hourly" as const,
+      priority: 0.85,
+    })),
+  ];
+
   const beachEntries: MetadataRoute.Sitemap = BARBADOS_BEACHES.map((beach) => ({
     url: `${baseUrl}/beach/${beach.slug}`,
     lastModified: now,
@@ -63,5 +79,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
-  return [...staticPages, ...beachEntries];
+  return [...staticPages, ...guideEntries, ...beachEntries];
 }

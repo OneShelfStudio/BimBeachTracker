@@ -5,10 +5,8 @@ import OceanBackground from "@/components/OceanBackground";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import DonateSupportCard from "@/components/DonateSupportCard";
-import {
-  buildPartnerOutUrl,
-  ISLAND_PARTNERS,
-} from "@/lib/sponsors";
+import TrackedPartnerLink from "@/components/TrackedPartnerLink";
+import { ISLAND_PARTNERS } from "@/lib/sponsors";
 
 export const metadata: Metadata = {
   title: "Featured Barbados Partners & Sponsors | BimBeachTracker",
@@ -86,15 +84,14 @@ export default function PartnersPage() {
                 </div>
               </div>
 
-              <a
-                href={buildPartnerOutUrl(partner.id, "partners_page")}
-                target="_blank"
-                rel="noopener noreferrer"
+              <TrackedPartnerLink
+                partnerId={partner.id}
+                source="partners_page"
                 className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-5 py-3 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
               >
                 <span>{partner.ctaLabel}</span>
                 <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+              </TrackedPartnerLink>
             </div>
           ))}
         </section>
@@ -134,15 +131,14 @@ export default function PartnersPage() {
               <strong className="text-white font-semibold">www.keepbarbadosclean.com</strong>, supporting island-wide beach and community cleanups across Barbados.
             </p>
           </div>
-          <a
-            href={buildPartnerOutUrl("keep-barbados-clean", "partners_page_banner")}
-            target="_blank"
-            rel="noopener noreferrer"
+          <TrackedPartnerLink
+            partnerId="keep-barbados-clean"
+            source="partners_page_banner"
             className="shrink-0 inline-flex items-center justify-center gap-2 rounded-sm border border-emerald-400/50 bg-emerald-400/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-400/20 transition"
           >
             <span>Visit KeepBarbadosClean.com</span>
             <ExternalLink className="h-3.5 w-3.5" />
-          </a>
+          </TrackedPartnerLink>
         </section>
       </main>
       <SiteFooter />

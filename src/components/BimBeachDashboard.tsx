@@ -148,7 +148,10 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
         }
       }
     }
-    handleRefreshTelemetry(false);
+    const ageMs = Date.now() - Date.parse(initialData.generatedAtIso);
+    if (Number.isNaN(ageMs) || ageMs > 120_000) {
+      handleRefreshTelemetry(false);
+    }
     const interval = setInterval(() => {
       handleRefreshTelemetry(false);
     }, 5 * 60 * 1000);

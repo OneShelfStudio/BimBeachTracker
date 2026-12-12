@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BARBADOS_BEACHES, getBeachBySlug } from "../beaches";
+import { BARBADOS_GUIDES } from "../guides";
 import { ACTIVE_ISLAND } from "../islandConfig";
 import { formatShortCalendarDate } from "../openMeteo";
 import { estimateUserDistanceAndDrive, findBestPivotBeach } from "../pivot";
@@ -165,5 +166,8 @@ describe("BimBeachCheck Marine & Pivot Telemetry Engine", () => {
       expect(b.coverPhoto).toBe(`/images/beaches/${b.slug}.jpg`);
       expect(b.photoAttribution).toBeTruthy();
     }
+
+    expect(BARBADOS_GUIDES).toHaveLength(4);
+    expect(BARBADOS_GUIDES.map((g) => g.slug)).toContain("snorkeling-turtles-barbados");
   });
 });
