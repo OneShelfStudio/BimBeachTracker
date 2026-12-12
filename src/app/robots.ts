@@ -5,6 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
+      disallow: ["/api/out"],
     },
     sitemap: "https://www.bimbeachtracker.com/sitemap.xml",
   };
