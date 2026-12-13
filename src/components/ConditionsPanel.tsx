@@ -37,6 +37,7 @@ import type { VerifiedCheckInRecord } from "@/lib/supabase";
 import PivotCard from "./PivotCard";
 import BeachAffiliateStrip from "./BeachAffiliateStrip";
 import ImageLightboxModal from "./ImageLightboxModal";
+import { trackPartnerClickClient } from "./TrackedPartnerLink";
 import type { CameraFreshnessInfo } from "@/app/api/camera-health/route";
 
 interface ConditionsPanelProps {
@@ -829,7 +830,10 @@ export default function ConditionsPanel({
                       <a
                         href={buildPartnerOutUrl(partner.beachSlug, `panel_${beach.slug}`)}
                         target="_blank"
-                        rel="noopener noreferrer"
+                        rel="noopener noreferrer nofollow"
+                        onClick={() =>
+                          trackPartnerClickClient(partner.beachSlug, `panel_${beach.slug}`)
+                        }
                         className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4"
                       >
                         <span>{partner.ctaLabel}</span>

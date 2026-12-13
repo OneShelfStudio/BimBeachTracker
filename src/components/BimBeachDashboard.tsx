@@ -34,6 +34,7 @@ import SponsorInquiryModal from "./SponsorInquiryModal";
 import SafetyDirectoryModal from "./SafetyDirectoryModal";
 import DonateSupportCard from "./DonateSupportCard";
 import AdUnit from "./AdUnit";
+import { trackPartnerClickClient } from "./TrackedPartnerLink";
 
 interface BimBeachDashboardProps {
   initialData: IslandTelemetryPayload;
@@ -853,12 +854,9 @@ export default function BimBeachDashboard({ initialData }: BimBeachDashboardProp
                 <a
                   href={buildPartnerOutUrl(partner.id, "home_featured_partners")}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer nofollow"
                   onClick={() =>
-                    track("partner_click", {
-                      partner: partner.id,
-                      source: "home_featured_partners",
-                    })
+                    trackPartnerClickClient(partner.id, "home_featured_partners")
                   }
                   className="inline-flex items-center justify-center gap-2 rounded-sm bg-amber-300 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-950 transition hover:bg-amber-200"
                 >

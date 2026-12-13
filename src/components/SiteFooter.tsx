@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { buildPartnerOutUrl } from "@/lib/sponsors";
+import TrackedPartnerLink from "./TrackedPartnerLink";
 
 export default function SiteFooter() {
   return (
@@ -25,14 +25,13 @@ export default function SiteFooter() {
             </p>
             <p className="text-[11px] text-emerald-300 font-medium">
               Official Sponsor of{" "}
-              <a
-                href={buildPartnerOutUrl("keep-barbados-clean", "footer")}
-                target="_blank"
-                rel="noopener noreferrer"
+              <TrackedPartnerLink
+                partnerId="keep-barbados-clean"
+                source="footer"
                 className="underline underline-offset-4 hover:text-emerald-200"
               >
                 www.keepbarbadosclean.com
-              </a>
+              </TrackedPartnerLink>
             </p>
           </div>
 

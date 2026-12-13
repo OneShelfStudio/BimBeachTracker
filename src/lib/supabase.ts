@@ -197,6 +197,7 @@ export async function recordPartnerClick(
                   source,
                   targetUrl,
                   createdAt: timestampIso,
+                  verifiedHuman: true,
                 },
               },
             ],
@@ -279,7 +280,7 @@ export async function getMergedPartnerClicksSummary(): Promise<PartnerClickSumma
   if (sanity) {
     try {
       const groq = encodeURIComponent(
-        `*[_type == "partnerClick"] | order(createdAt desc)[0...2000]{partnerId, source, targetUrl, createdAt}`
+        `*[_type == "partnerClick" && verifiedHuman == true] | order(createdAt desc)[0...2000]{partnerId, source, targetUrl, createdAt}`
       );
       const res = await fetch(
         `https://${sanity.projectId}.api.sanity.io/v2024-01-01/data/query/${sanity.dataset}?query=${groq}`,
